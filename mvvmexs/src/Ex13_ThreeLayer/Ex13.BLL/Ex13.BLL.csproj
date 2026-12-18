@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- BLL (business logic layer): rules and validation. References Models, DAL and Common. -->
+
+  <ItemGroup>
+    <ProjectReference Include="..\Ex13.Models\Ex13.Models.csproj" />
+    <ProjectReference Include="..\Ex13.DAL\Ex13.DAL.csproj" />
+    <ProjectReference Include="..\Ex13.Common\Ex13.Common.csproj" />
+  </ItemGroup>
+
+</Project>

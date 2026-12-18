@@ -1,0 +1,17 @@
+<Application x:Class="Ex12_DialogService.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:Ex12_DialogService.ViewModels"
+             xmlns:views="clr-namespace:Ex12_DialogService.Views"
+             ShutdownMode="OnMainWindowClose">
+    <!-- ShutdownMode is also needed for a WPF build quirk: an App.xaml with no StartupUri and exactly
+         ONE resource is never loaded (no InitializeComponent is generated), so the DataTemplate below
+         would silently be missing. Setting any property on Application avoids that. -->
+    <Application.Resources>
+        <!-- Dialog content is chosen by ViewModel type, exactly like page navigation in Ex11.
+             One generic DialogWindow can host any dialog ViewModel that has a template here. -->
+        <DataTemplate DataType="{x:Type vm:EditContactViewModel}">
+            <views:EditContactView />
+        </DataTemplate>
+    </Application.Resources>
+</Application>

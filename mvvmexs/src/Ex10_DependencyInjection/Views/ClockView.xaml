@@ -1,0 +1,9 @@
+<UserControl x:Class="Ex10_DependencyInjection.Views.ClockView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             DataContext="{Binding ClockViewModel, Source={StaticResource Locator}}">
+    <!-- DataContext comes from the ViewModelLocator in App.xaml, which asks the DI container. -->
+    <Border Background="#F0F0F0" Padding="8" Margin="0,4,0,0">
+        <TextBlock Text="{Binding Now, StringFormat='Clock (IClock injected into ClockViewModel): {0:HH:mm:ss}'}" />
+    </Border>
+</UserControl>

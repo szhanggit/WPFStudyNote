@@ -1,0 +1,140 @@
+<Window x:Class="Ex06_ConvertersValidation.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:Ex06_ConvertersValidation.ViewModels"
+        xmlns:conv="clr-namespace:Ex06_ConvertersValidation.Converters"
+        xmlns:rules="clr-namespace:Ex06_ConvertersValidation.Validation"
+        Title="Ex06 - Converters and Validation" Height="560" Width="860"
+        WindowStartupLocation="CenterScreen">
+
+    <Window.DataContext>
+        <vm:MainViewModel />
+    </Window.DataContext>
+
+    <Window.Resources>
+        <conv:BoolToVisibilityConverter x:Key="BoolToVisibility" />
+        <conv:BoolToVisibilityConverter x:Key="InverseBoolToVisibility" Invert="True" />
+        <conv:AgeToBrushConverter x:Key="AgeToBrush" />
+        <conv:CelsiusToFahrenheitConverter x:Key="CelsiusToFahrenheit" />
+        <conv:FullNameMultiConverter x:Key="FullNameConverter" />
+
+        <Style x:Key="Caption" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="0,10,0,2" />
+        </Style>
+        <Style x:Key="Hint" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="Gray" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+    </Window.Resources>
+
+    <TabControl Margin="8">
+
+        <!-- ================= Tab 1: converters ================= -->
+        <TabItem Header="1. Converters">
+            <Grid Margin="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition />
+                    <ColumnDefinition />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Margin="0,0,16,0">
+                    <TextBlock Style="{StaticResource Caption}" Text="bool → Visibility (with Invert option)" />
+                    <CheckBox Content="Show details" IsChecked="{Binding ShowDetails}" />
+                    <TextBlock Text="Details are visible." Foreground="SeaGreen"
+                               Visibility="{Binding ShowDetails, Converter={StaticResource BoolToVisibility}}" />
+                    <TextBlock Text="Details are hidden." Foreground="DarkOrange"
+                               Visibility="{Binding ShowDetails, Converter={StaticResource InverseBoolToVisibility}}" />
+
+                    <TextBlock Style="{StaticResource Caption}" Text="int → Brush" />
+                    <TextBox Text="{Binding Age, UpdateSourceTrigger=PropertyChanged}" Width="80" HorizontalAlignment="Left" />
+                    <TextBlock Text="{Binding Age, StringFormat='Age {0}'}" FontSize="18"
+                               Foreground="{Binding Age, Converter={StaticResource AgeToBrush}}" />
+
+                    <TextBlock Style="{StaticResource Caption}" Text="TwoWay converter (ViewModel stores °C; press Tab to apply)" />
+                    <StackPanel Orientation="Horizontal">
+                        <!-- Default LostFocus trigger: a converter that rounds would otherwise rewrite the text while you type. -->
+                        <TextBox Width="80" Text="{Binding Celsius, Converter={StaticResource CelsiusToFahrenheit}}" />
+                        <TextBlock Text=" °F  =  " VerticalAlignment="Top" Margin="0,4,0,0" />
+                        <TextBlock Text="{Binding Celsius, StringFormat='{}{0} °C'}" VerticalAlignment="Top" Margin="0,4,0,0" />
+                    </StackPanel>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1">
+                    <TextBlock Style="{StaticResource Caption}" Text="MultiBinding + IMultiValueConverter" />
+                    <TextBox Text="{Binding FirstName, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBox Text="{Binding LastName, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBlock FontSize="18">
+                        <TextBlock.Text>
+                            <MultiBinding Converter="{StaticResource FullNameConverter}">
+                                <Binding Path="FirstName" />
+                                <Binding Path="LastName" />
+                            </MultiBinding>
+                        </TextBlock.Text>
+                    </TextBlock>
+
+                    <TextBlock Style="{StaticResource Caption}" Text="No converter needed: StringFormat" />
+                    <TextBlock Text="{Binding Price, StringFormat='Price: {0:C2}', ConverterCulture=zh-CN}" />
+                    <TextBlock Text="{Binding Birthday, StringFormat='Birthday: {0:yyyy-MM-dd}'}" />
+                    <TextBlock>
+                        <TextBlock.Text>
+                            <MultiBinding StringFormat="{}{0}, born {1:yyyy}">
+                                <Binding Path="FirstName" />
+                                <Binding Path="Birthday" />
+                            </MultiBinding>
+                        </TextBlock.Text>
+                    </TextBlock>
+                </StackPanel>
+            </Grid>
+        </TabItem>
+
+        <!-- ================= Tab 2: ValidationRule ================= -->
+        <TabItem Header="2. ValidationRule">
+            <StackPanel Margin="12" Width="360" HorizontalAlignment="Left">
+                <TextBlock Style="{StaticResource Caption}" Text="Age (ValidationRule: 1 - 120)" />
+                <TextBox>
+                    <TextBox.Text>
+                        <Binding Path="RuleAge" UpdateSourceTrigger="PropertyChanged">
+                            <Binding.ValidationRules>
+                                <rules:AgeRangeRule Min="1" Max="120" />
+                            </Binding.ValidationRules>
+                        </Binding>
+                    </TextBox.Text>
+                </TextBox>
+                <TextBlock Text="{Binding RuleAge, StringFormat='Value stored in the ViewModel: {0}'}" />
+                <TextBlock Style="{StaticResource Hint}" Margin="0,10,0,0"
+                           Text="Type 200 or 'abc': the box turns red and the ViewModel keeps its last valid value, because the rule runs before the value is written." />
+            </StackPanel>
+        </TabItem>
+
+        <!-- ================= Tab 3: IDataErrorInfo ================= -->
+        <TabItem Header="3. IDataErrorInfo">
+            <StackPanel Margin="12" Width="360" HorizontalAlignment="Left" DataContext="{Binding DataErrorInfoForm}">
+                <TextBlock Style="{StaticResource Caption}" Text="User name" />
+                <TextBox Text="{Binding UserName, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}" />
+                <TextBlock Style="{StaticResource Caption}" Text="Email" />
+                <TextBox Text="{Binding Email, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}" />
+                <TextBlock Style="{StaticResource Hint}"
+                           Text="The ViewModel answers 'what is wrong with property X?' through its indexer. Note ValidatesOnDataErrors=True on each binding." />
+            </StackPanel>
+        </TabItem>
+
+        <!-- ================= Tab 4: INotifyDataErrorInfo ================= -->
+        <TabItem Header="4. INotifyDataErrorInfo">
+            <StackPanel Margin="12" Width="380" HorizontalAlignment="Left" DataContext="{Binding RegisterForm}">
+                <TextBlock Style="{StaticResource Caption}" Text="User name" />
+                <TextBox Text="{Binding UserName, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBlock Style="{StaticResource Caption}" Text="Password (TextBox only to keep the demo simple; see Ex05 for PasswordBox)" TextWrapping="Wrap" />
+                <TextBox Text="{Binding Password, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBlock Style="{StaticResource Caption}" Text="Confirm password" />
+                <TextBox Text="{Binding ConfirmPassword, UpdateSourceTrigger=PropertyChanged}" />
+
+                <Button Content="Submit" Command="{Binding SubmitCommand}" HorizontalAlignment="Left" Padding="10,3" />
+                <TextBlock Text="{Binding Result}" Foreground="SeaGreen" Margin="0,6,0,0" />
+                <TextBlock Text="{Binding HasErrors, StringFormat='HasErrors = {0}'}" Foreground="Gray" />
+                <TextBlock Style="{StaticResource Hint}" Margin="0,8,0,0"
+                           Text="A property can have several errors (hover a red box to see the first). Changing Password re-validates Confirm password. Submit is disabled while HasErrors is true." />
+            </StackPanel>
+        </TabItem>
+    </TabControl>
+</Window>

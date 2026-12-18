@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- DAL (data access layer): SQL and ADO.NET. References Models and Common. -->
+
+  <ItemGroup>
+    <!-- Microsoft.Data.Sqlite is an ADO.NET provider (SqliteConnection, SqliteCommand, SqliteDataReader),
+         used exactly like SqlConnection/SqlCommand for SQL Server in the tutorial. -->
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="8.0.11" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Ex13.Models\Ex13.Models.csproj" />
+    <ProjectReference Include="..\Ex13.Common\Ex13.Common.csproj" />
+  </ItemGroup>
+
+</Project>

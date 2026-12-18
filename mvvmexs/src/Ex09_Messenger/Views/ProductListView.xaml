@@ -1,0 +1,17 @@
+<UserControl x:Class="Ex09_Messenger.Views.ProductListView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- DataContext = ProductListViewModel (set by the parent window). -->
+    <GroupBox Header="Products (sender)">
+        <ListBox ItemsSource="{Binding Products}" SelectedItem="{Binding SelectedProduct}">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <DockPanel Margin="2">
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding Price, StringFormat=0.00}" Foreground="Gray" />
+                        <TextBlock Text="{Binding Name}" />
+                    </DockPanel>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+    </GroupBox>
+</UserControl>

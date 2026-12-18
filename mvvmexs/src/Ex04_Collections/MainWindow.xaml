@@ -1,0 +1,144 @@
+<Window x:Class="Ex04_Collections.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:Ex04_Collections.ViewModels"
+        xmlns:models="clr-namespace:Ex04_Collections.Models"
+        Title="Ex04 - Collections, DataTemplate, ICollectionView" Height="560" Width="900"
+        WindowStartupLocation="CenterScreen">
+
+    <Window.DataContext>
+        <vm:MainViewModel />
+    </Window.DataContext>
+
+    <Window.Resources>
+        <!-- An implicit DataTemplate (DataType without x:Key): used automatically wherever a
+             Student object is displayed as an item or as Content. -->
+        <DataTemplate DataType="{x:Type models:Student}">
+            <StackPanel Orientation="Horizontal" Margin="2">
+                <TextBlock Text="{Binding Id}" Width="24" Foreground="Gray" />
+                <TextBlock Text="{Binding Name}" Width="110" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding Age, StringFormat='{}{0} yrs'}" Width="50" />
+                <TextBlock Text="{Binding ClassName}" Foreground="SteelBlue" />
+            </StackPanel>
+        </DataTemplate>
+
+        <Style TargetType="Button">
+            <Setter Property="Margin" Value="0,0,6,0" />
+            <Setter Property="Padding" Value="8,3" />
+        </Style>
+    </Window.Resources>
+
+    <TabControl Margin="8">
+        <!-- ============ Tab 1: list + detail ============ -->
+        <TabItem Header="1. List / detail">
+            <Grid Margin="10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="280" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <!-- Filter / group / sort toolbar -->
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                    <TextBlock Text="Filter:" VerticalAlignment="Center" Margin="0,0,4,0" />
+                    <TextBox Width="140" Text="{Binding FilterText, UpdateSourceTrigger=PropertyChanged}" />
+                    <CheckBox Content="Group by class" IsChecked="{Binding GroupByClass}" Margin="12,0" VerticalAlignment="Center" />
+                </StackPanel>
+                <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,6">
+                    <TextBlock Text="Sort:" VerticalAlignment="Center" Margin="0,0,4,0" />
+                    <Button Content="Name" Command="{Binding SortCommand}" CommandParameter="Name" />
+                    <Button Content="Age" Command="{Binding SortCommand}" CommandParameter="Age" />
+                    <Button Content="None" Command="{Binding ClearSortCommand}" />
+                    <Button Content="Add" Command="{Binding AddCommand}" Margin="20,0,6,0" />
+                    <Button Content="Remove" Command="{Binding RemoveCommand}" />
+                </StackPanel>
+
+                <!-- ItemsSource binds to the ICollectionView; the item look comes from the implicit DataTemplate. -->
+                <ListBox Grid.Row="2" ItemsSource="{Binding StudentsView}"
+                         SelectedItem="{Binding SelectedStudent}">
+                    <ListBox.GroupStyle>
+                        <GroupStyle>
+                            <GroupStyle.HeaderTemplate>
+                                <DataTemplate>
+                                    <!-- In a group header the DataContext is a CollectionViewGroup: Name + ItemCount -->
+                                    <TextBlock FontWeight="Bold" Background="#EEE" Padding="4,2">
+                                        <Run Text="{Binding Name, Mode=OneWay}" />
+                                        <Run Text="{Binding ItemCount, Mode=OneWay, StringFormat='({0})'}" />
+                                    </TextBlock>
+                                </DataTemplate>
+                            </GroupStyle.HeaderTemplate>
+                        </GroupStyle>
+                    </ListBox.GroupStyle>
+                </ListBox>
+
+                <!-- Detail form: DataContext is the selected student. Editing here updates the list,
+                     because Student raises PropertyChanged. -->
+                <GroupBox Grid.Column="1" Grid.RowSpan="3" Header="Selected student" Margin="10,0,0,0"
+                          DataContext="{Binding SelectedStudent}">
+                    <StackPanel Margin="6">
+                        <TextBlock Text="Name" />
+                        <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,6" />
+                        <TextBlock Text="Age" />
+                        <TextBox Text="{Binding Age, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,6" />
+                        <TextBlock Text="Class" />
+                        <ComboBox SelectedItem="{Binding ClassName}" Margin="0,0,0,6">
+                            <ComboBox.ItemsSource>
+                                <x:Array Type="{x:Type sys:String}" xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+                                    <sys:String>Class 1</sys:String>
+                                    <sys:String>Class 2</sys:String>
+                                    <sys:String>Class 3</sys:String>
+                                </x:Array>
+                            </ComboBox.ItemsSource>
+                        </ComboBox>
+
+                        <TextBlock Text="ContentControl using the same implicit DataTemplate:" Margin="0,12,0,2" Foreground="Gray" TextWrapping="Wrap" />
+                        <ContentControl Content="{Binding}" />
+                    </StackPanel>
+                </GroupBox>
+            </Grid>
+        </TabItem>
+
+        <!-- ============ Tab 2: DataGrid on the same view ============ -->
+        <TabItem Header="2. DataGrid (same ICollectionView)">
+            <DockPanel Margin="10">
+                <TextBlock DockPanel.Dock="Top" Foreground="Gray" TextWrapping="Wrap" Margin="0,0,0,6"
+                           Text="This DataGrid binds to the same StudentsView, so filter, sort, grouping and selection from tab 1 are shared." />
+                <DataGrid ItemsSource="{Binding StudentsView}" SelectedItem="{Binding SelectedStudent}"
+                          AutoGenerateColumns="False" CanUserAddRows="False">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Id" Binding="{Binding Id}" IsReadOnly="True" />
+                        <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="*" />
+                        <DataGridTextColumn Header="Age" Binding="{Binding Age}" />
+                        <DataGridTextColumn Header="Class" Binding="{Binding ClassName}" Width="*" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+        </TabItem>
+
+        <!-- ============ Tab 3: List<T> vs ObservableCollection<T> ============ -->
+        <TabItem Header="3. List vs ObservableCollection">
+            <Grid Margin="10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition />
+                    <ColumnDefinition />
+                </Grid.ColumnDefinitions>
+                <DockPanel Margin="0,0,10,0">
+                    <Button DockPanel.Dock="Top" Content="Add to List&lt;string&gt;" Command="{Binding AddToPlainListCommand}" Margin="0,0,0,6" />
+                    <TextBlock DockPanel.Dock="Bottom" Foreground="Gray" TextWrapping="Wrap"
+                               Text="Items are added to the List in memory, but the ListBox is never told." />
+                    <ListBox ItemsSource="{Binding PlainList}" />
+                </DockPanel>
+                <DockPanel Grid.Column="1">
+                    <Button DockPanel.Dock="Top" Content="Add to ObservableCollection&lt;string&gt;" Command="{Binding AddToObservableListCommand}" Margin="0,0,0,6" />
+                    <TextBlock DockPanel.Dock="Bottom" Foreground="Gray" TextWrapping="Wrap"
+                               Text="ObservableCollection raises CollectionChanged, so the ListBox updates immediately." />
+                    <ListBox ItemsSource="{Binding ObservableList}" />
+                </DockPanel>
+            </Grid>
+        </TabItem>
+    </TabControl>
+</Window>

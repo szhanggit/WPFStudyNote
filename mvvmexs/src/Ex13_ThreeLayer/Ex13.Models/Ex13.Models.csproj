@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Models: plain entity classes. References no other project. -->
+
+</Project>

@@ -1,0 +1,11 @@
+<UserControl x:Class="Ex11_Navigation.Views.HomeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- DataContext is the HomeViewModel automatically (it is the ContentControl's Content). -->
+    <StackPanel>
+        <TextBlock Text="Home" FontSize="22" FontWeight="Bold" />
+        <TextBlock Text="{Binding Welcome}" FontSize="16" Margin="0,8" />
+        <TextBlock TextWrapping="Wrap" Foreground="Gray"
+                   Text="Use the menu to navigate. Change the user name in Settings and come back: Home is transient, so it is recreated and shows the new name." />
+    </StackPanel>
+</UserControl>

@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Unit tests for ViewModels and helpers of all examples. No window is ever shown. -->
+
+  <PropertyGroup>
+    <UseWPF>true</UseWPF>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Ex02_PropertyNotification\Ex02_PropertyNotification.csproj" />
+    <ProjectReference Include="..\..\src\Ex03_Commands\Ex03_Commands.csproj" />
+    <ProjectReference Include="..\..\src\Ex04_Collections\Ex04_Collections.csproj" />
+    <ProjectReference Include="..\..\src\Ex06_ConvertersValidation\Ex06_ConvertersValidation.csproj" />
+    <ProjectReference Include="..\..\src\Ex08_AsyncCommands\Ex08_AsyncCommands.csproj" />
+    <ProjectReference Include="..\..\src\Ex09_Messenger\Ex09_Messenger.csproj" />
+    <ProjectReference Include="..\..\src\Ex11_Navigation\Ex11_Navigation.csproj" />
+    <ProjectReference Include="..\..\src\Ex12_DialogService\Ex12_DialogService.csproj" />
+    <ProjectReference Include="..\..\src\Ex13_ThreeLayer\Ex13.App\Ex13.App.csproj" />
+    <ProjectReference Include="..\..\src\Ex14_CommunityToolkit\Ex14_CommunityToolkit.csproj" />
+    <ProjectReference Include="..\..\src\Ex15_Prism\Ex15.Modules.Products\Ex15.Modules.Products.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,111 @@
+<Window x:Class="Ex03_Commands.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Ex03_Commands"
+        xmlns:vm="clr-namespace:Ex03_Commands.ViewModels"
+        Title="Ex03 - Commands" Height="480" Width="780"
+        WindowStartupLocation="CenterScreen">
+
+    <Window.DataContext>
+        <vm:CounterViewModel />
+    </Window.DataContext>
+
+    <!-- CommandBinding: connects a routed command to handlers in this window (tab 2). -->
+    <Window.CommandBindings>
+        <CommandBinding Command="{x:Static local:AppCommands.Login}"
+                        Executed="LoginCommand_Executed"
+                        CanExecute="LoginCommand_CanExecute" />
+    </Window.CommandBindings>
+
+    <!-- KeyBinding: a keyboard shortcut can run a ViewModel command too (tab 3). -->
+    <Window.InputBindings>
+        <KeyBinding Key="Up" Modifiers="Ctrl" Command="{Binding IncrementCommand}" />
+        <KeyBinding Key="Down" Modifiers="Ctrl" Command="{Binding DecrementCommand}" />
+    </Window.InputBindings>
+
+    <Window.Resources>
+        <Style TargetType="Button">
+            <Setter Property="Margin" Value="0,0,6,6" />
+            <Setter Property="Padding" Value="10,4" />
+            <Setter Property="MinWidth" Value="70" />
+        </Style>
+        <Style x:Key="Hint" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="Gray" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Margin" Value="0,10,0,0" />
+        </Style>
+    </Window.Resources>
+
+    <TabControl Margin="8">
+
+        <!-- ============ Tab 1: predefined commands ============ -->
+        <TabItem Header="1. Predefined commands">
+            <DockPanel Margin="12">
+                <!-- MenuItems automatically target the element that has keyboard focus,
+                     and take their text and shortcut from the command. -->
+                <Menu DockPanel.Dock="Top">
+                    <MenuItem Header="_Edit">
+                        <MenuItem Command="ApplicationCommands.Undo" />
+                        <Separator />
+                        <MenuItem Command="ApplicationCommands.Cut" />
+                        <MenuItem Command="ApplicationCommands.Copy" />
+                        <MenuItem Command="ApplicationCommands.Paste" />
+                        <MenuItem Command="ApplicationCommands.SelectAll" />
+                    </MenuItem>
+                </Menu>
+
+                <!-- Buttons need CommandTarget, because a button takes focus away from the TextBox. -->
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,10,0,0">
+                    <Button Content="Cut" Command="ApplicationCommands.Cut" CommandTarget="{Binding ElementName=editor}" />
+                    <Button Content="Copy" Command="ApplicationCommands.Copy" CommandTarget="{Binding ElementName=editor}" />
+                    <Button Content="Paste" Command="ApplicationCommands.Paste" CommandTarget="{Binding ElementName=editor}" />
+                </StackPanel>
+
+                <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource Hint}"
+                           Text="TextBox already contains CommandBindings for Cut/Copy/Paste. Select some text: the buttons enable and disable themselves via CanExecute." />
+
+                <TextBox x:Name="editor" AcceptsReturn="True" TextWrapping="Wrap"
+                         Text="Select part of this text, then use the buttons or the Edit menu." />
+            </DockPanel>
+        </TabItem>
+
+        <!-- ============ Tab 2: custom RoutedUICommand ============ -->
+        <TabItem Header="2. RoutedUICommand + CommandBinding">
+            <StackPanel Margin="12" Width="320" HorizontalAlignment="Left">
+                <TextBlock Text="User name" />
+                <TextBox x:Name="txtUserName" Margin="0,2,0,10" />
+
+                <!-- Unlike MenuItem, Button does not show the command's Text automatically,
+                     so we bind Content to Command.Text ("Log in") explicitly. -->
+                <Button Command="{x:Static local:AppCommands.Login}"
+                        Content="{Binding RelativeSource={RelativeSource Self}, Path=Command.Text}"
+                        HorizontalAlignment="Left" />
+
+                <TextBlock Style="{StaticResource Hint}"
+                           Text="The button is enabled only when the user name is not empty (CanExecute handler in MainWindow.xaml.cs). Ctrl+L also runs the command." />
+                <TextBlock Style="{StaticResource Hint}"
+                           Text="Downside: the handlers live in code-behind. Tab 3 moves the logic into a ViewModel." />
+            </StackPanel>
+        </TabItem>
+
+        <!-- ============ Tab 3: RelayCommand in a ViewModel ============ -->
+        <TabItem Header="3. RelayCommand in a ViewModel">
+            <StackPanel Margin="12">
+                <TextBlock FontSize="40" Text="{Binding Count}" />
+                <TextBlock Text="{Binding LastAction, StringFormat='Last change: {0}'}" Margin="0,0,0,10" />
+
+                <WrapPanel>
+                    <Button Content="+1" Command="{Binding IncrementCommand}" />
+                    <Button Content="-1" Command="{Binding DecrementCommand}" />
+                    <!-- Same command, different CommandParameter. -->
+                    <Button Content="+5" Command="{Binding AddCommand}" CommandParameter="5" />
+                    <Button Content="+10" Command="{Binding AddCommand}" CommandParameter="10" />
+                    <Button Content="Reset" Command="{Binding ResetCommand}" />
+                </WrapPanel>
+
+                <TextBlock Style="{StaticResource Hint}"
+                           Text="'-1' and 'Reset' are disabled at 0 (CanExecute). Keyboard: Ctrl+Up / Ctrl+Down (KeyBinding). There is no code-behind for this tab." />
+            </StackPanel>
+        </TabItem>
+    </TabControl>
+</Window>

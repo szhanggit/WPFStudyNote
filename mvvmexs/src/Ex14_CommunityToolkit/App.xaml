@@ -1,0 +1,11 @@
+<Application x:Class="Ex14_CommunityToolkit.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             ShutdownMode="OnMainWindowClose">
+    <!-- WPF build quirk: an App.xaml with no StartupUri and exactly ONE resource is "optimized away"
+         (InitializeComponent is never generated, so the resource is missing at runtime).
+         Setting any property here, like ShutdownMode, makes the build load App.xaml normally. -->
+    <Application.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+    </Application.Resources>
+</Application>

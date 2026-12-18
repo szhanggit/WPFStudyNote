@@ -1,0 +1,26 @@
+<Window x:Class="Ex09_Messenger.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:Ex09_Messenger.ViewModels"
+        xmlns:views="clr-namespace:Ex09_Messenger.Views"
+        Title="Ex09 - Messenger (communication between ViewModels)" Height="420" Width="900"
+        WindowStartupLocation="CenterScreen">
+
+    <Window.DataContext>
+        <vm:MainViewModel />
+    </Window.DataContext>
+
+    <DockPanel Margin="8">
+        <!-- Status bar: one more listener (CartChangedMessage). -->
+        <Border DockPanel.Dock="Bottom" Background="#F0F0F0" Padding="6" Margin="0,6,0,0">
+            <TextBlock Text="{Binding StatusText}" />
+        </Border>
+
+        <UniformGrid Columns="3">
+            <!-- Each view gets its own child ViewModel as DataContext. -->
+            <views:ProductListView DataContext="{Binding ProductList}" Margin="0,0,6,0" />
+            <views:ProductDetailView DataContext="{Binding ProductDetail}" Margin="0,0,6,0" />
+            <views:CartView DataContext="{Binding Cart}" />
+        </UniformGrid>
+    </DockPanel>
+</Window>

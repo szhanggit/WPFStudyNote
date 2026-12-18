@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Integration tests for Ex13:
+      DataLayer/ : the real BLL + DAL against a real (temporary) SQLite database
+      Ui/        : FlaUI starts the real Ex13.App.exe and drives it like a user (Category=UI)
+  -->
+
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+    <PackageReference Include="FlaUI.UIA3" Version="4.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Ex13_ThreeLayer\Ex13.DAL\Ex13.DAL.csproj" />
+    <ProjectReference Include="..\..\src\Ex13_ThreeLayer\Ex13.BLL\Ex13.BLL.csproj" />
+    <!-- Not referenced as a library: this only makes sure Ex13.App.exe is built before the UI tests run. -->
+    <ProjectReference Include="..\..\src\Ex13_ThreeLayer\Ex13.App\Ex13.App.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+</Project>

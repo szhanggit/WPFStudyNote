@@ -1,0 +1,72 @@
+<Window x:Class="Ex02_PropertyNotification.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:Ex02_PropertyNotification.ViewModels"
+        Title="Ex02 - Property Change Notification" Height="460" Width="820"
+        WindowStartupLocation="CenterScreen">
+
+    <!-- The View creates its ViewModel and uses it as DataContext.
+         Every binding below without an explicit source binds to this object. -->
+    <Window.DataContext>
+        <vm:MainViewModel />
+    </Window.DataContext>
+
+    <Window.Resources>
+        <Style x:Key="Caption" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="0,0,0,6" />
+        </Style>
+        <Style TargetType="Border">
+            <Setter Property="BorderBrush" Value="LightGray" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="10" />
+            <Setter Property="Margin" Value="4" />
+        </Style>
+    </Window.Resources>
+
+    <DockPanel Margin="8">
+        <!-- The clock is pushed by the ViewModel every second. -->
+        <TextBlock DockPanel.Dock="Top" FontSize="16" Margin="4"
+                   Text="{Binding Now, StringFormat='ViewModel clock: {0:HH:mm:ss}'}" />
+
+        <Button DockPanel.Dock="Bottom" Content="Rename everyone from C# code" Margin="4" Padding="6"
+                HorizontalAlignment="Left" Click="RenameEveryone_Click" />
+
+        <UniformGrid Columns="3">
+            <!-- 1. Plain object: no notification -->
+            <Border>
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Caption}" Text="1. Plain object (no INotifyPropertyChanged)" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding PlainPerson.Name}" FontSize="16" />
+                    <TextBlock Margin="0,8,0,0" TextWrapping="Wrap" Foreground="Gray"
+                               Text="Click the button below: this name never changes on screen." />
+                </StackPanel>
+            </Border>
+
+            <!-- 2. Hand-written INotifyPropertyChanged -->
+            <Border>
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Caption}" Text="2. INotifyPropertyChanged written by hand" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding ManualPerson.Name}" FontSize="16" />
+                    <TextBlock Margin="0,8,0,0" TextWrapping="Wrap" Foreground="Gray"
+                               Text="Works, but every class repeats the same plumbing and uses string names." />
+                </StackPanel>
+            </Border>
+
+            <!-- 3. ViewModelBase + dependent property -->
+            <Border>
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Caption}" Text="3. ViewModelBase + SetProperty" TextWrapping="Wrap" />
+                    <TextBlock Text="First name" />
+                    <TextBox Text="{Binding FirstName, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBlock Text="Last name" Margin="0,6,0,0" />
+                    <TextBox Text="{Binding LastName, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBlock Margin="0,10,0,0" FontSize="16"
+                               Text="{Binding FullName, StringFormat='Full name: {0}'}" />
+                    <TextBlock Margin="0,8,0,0" TextWrapping="Wrap" Foreground="Gray"
+                               Text="FullName has no setter. It refreshes because FirstName/LastName also raise PropertyChanged(&quot;FullName&quot;)." />
+                </StackPanel>
+            </Border>
+        </UniformGrid>
+    </DockPanel>
+</Window>

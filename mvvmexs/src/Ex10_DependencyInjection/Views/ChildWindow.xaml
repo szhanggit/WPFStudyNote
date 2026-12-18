@@ -1,0 +1,13 @@
+<Window x:Class="Ex10_DependencyInjection.Views.ChildWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Child window (own DI scope)" Height="220" Width="380"
+        WindowStartupLocation="CenterScreen">
+    <StackPanel Margin="14">
+        <TextBlock Text="{Binding SingletonId, StringFormat='Singleton:    {0}   (same everywhere)'}" />
+        <TextBlock Text="{Binding ScopedIdA, StringFormat='Scoped A:     {0}'}" Margin="0,8,0,0" />
+        <TextBlock Text="{Binding ScopedIdB, StringFormat='Scoped B:     {0}   (A = B, other windows differ)'}" />
+        <TextBlock Text="{Binding TransientIdA, StringFormat='Transient A:  {0}'}" Margin="0,8,0,0" />
+        <TextBlock Text="{Binding TransientIdB, StringFormat='Transient B:  {0}   (always new)'}" />
+    </StackPanel>
+</Window>

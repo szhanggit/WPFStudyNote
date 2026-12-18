@@ -1,0 +1,9 @@
+<prism:PrismApplication x:Class="Ex15.PrismApp.App"
+                        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                        xmlns:prism="http://prismlibrary.com/">
+    <!-- The root element is PrismApplication instead of Application, and there is no StartupUri:
+         Prism creates the main window (the "shell") in CreateShell(). -->
+    <Application.Resources>
+    </Application.Resources>
+</prism:PrismApplication>

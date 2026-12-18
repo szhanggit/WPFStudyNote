@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Prism.DryIoc = Prism.Wpf + the DryIoc dependency injection container. -->
+    <PackageReference Include="Prism.DryIoc" Version="8.1.97" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Ex15.Core\Ex15.Core.csproj" />
+    <ProjectReference Include="..\Ex15.Modules.Products\Ex15.Modules.Products.csproj" />
+  </ItemGroup>
+
+</Project>

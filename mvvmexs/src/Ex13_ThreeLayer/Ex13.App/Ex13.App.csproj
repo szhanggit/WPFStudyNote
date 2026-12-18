@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- UI layer (Views + ViewModels). References Models, BLL and Common, but not the DAL. -->
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Ex13.Models\Ex13.Models.csproj" />
+    <ProjectReference Include="..\Ex13.BLL\Ex13.BLL.csproj" />
+    <ProjectReference Include="..\Ex13.Common\Ex13.Common.csproj" />
+  </ItemGroup>
+
+</Project>

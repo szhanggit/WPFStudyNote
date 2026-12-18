@@ -1,0 +1,25 @@
+<UserControl x:Class="Ex15.PrismApp.Views.ConfirmDialog"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:prism="http://prismlibrary.com/"
+             prism:ViewModelLocator.AutoWireViewModel="True"
+             Width="320">
+    <!-- Prism hosts this UserControl in its own dialog window; the window's Title binds to IDialogAware.Title.
+         prism:Dialog.WindowStyle customizes that window. -->
+    <prism:Dialog.WindowStyle>
+        <Style TargetType="Window">
+            <Setter Property="SizeToContent" Value="WidthAndHeight" />
+            <Setter Property="ResizeMode" Value="NoResize" />
+            <Setter Property="prism:Dialog.WindowStartupLocation" Value="CenterOwner" />
+            <Setter Property="ShowInTaskbar" Value="False" />
+        </Style>
+    </prism:Dialog.WindowStyle>
+
+    <StackPanel Margin="16">
+        <TextBlock Text="{Binding Message}" TextWrapping="Wrap" Margin="0,0,0,16" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="OK" Command="{Binding OkCommand}" IsDefault="True" Width="70" Margin="0,0,6,0" />
+            <Button Content="Cancel" Command="{Binding CancelCommand}" Width="70" />
+        </StackPanel>
+    </StackPanel>
+</UserControl>

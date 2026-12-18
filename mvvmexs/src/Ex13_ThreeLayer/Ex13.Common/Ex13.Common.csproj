@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Common: helpers shared by all layers. References no other project. -->
+
+</Project>

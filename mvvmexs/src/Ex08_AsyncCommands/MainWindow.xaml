@@ -1,0 +1,45 @@
+<Window x:Class="Ex08_AsyncCommands.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:Ex08_AsyncCommands.ViewModels"
+        Title="Ex08 - Async Commands" Height="480" Width="720"
+        WindowStartupLocation="CenterScreen">
+
+    <Window.DataContext>
+        <vm:MainViewModel />
+    </Window.DataContext>
+
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+        <Style TargetType="Button">
+            <Setter Property="Margin" Value="0,0,6,0" />
+            <Setter Property="Padding" Value="10,4" />
+        </Style>
+    </Window.Resources>
+
+    <DockPanel Margin="10">
+        <TextBlock DockPanel.Dock="Top" FontSize="16" Margin="0,0,0,8"
+                   Text="{Binding Now, StringFormat='UI thread clock: {0:HH:mm:ss.f}'}" />
+
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+            <Button Content="Load (async)" Command="{Binding LoadCommand}" />
+            <!-- The cancel command comes from the async command itself. -->
+            <Button Content="Cancel" Command="{Binding LoadCommand.CancelCommand}" />
+            <Button Content="Load (fails)" Command="{Binding LoadFailingCommand}" />
+            <Button Content="Load (blocking - wrong!)" Command="{Binding BlockingLoadCommand}" Foreground="DarkRed" />
+        </StackPanel>
+
+        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+            <!-- Mode=OneWay is required: RangeBase.Value binds TwoWay by default, and a TwoWay binding
+                 to a property with a private setter throws at startup. -->
+            <ProgressBar Height="16" Value="{Binding Progress, Mode=OneWay}" />
+            <!-- Only visible while the command runs. -->
+            <TextBlock Text="Working... (the clock keeps running, the window stays responsive)" Foreground="SteelBlue"
+                       Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}" />
+            <TextBlock Text="{Binding Status}" />
+            <TextBlock Text="{Binding Error}" Foreground="Red" />
+        </StackPanel>
+
+        <DataGrid ItemsSource="{Binding Customers}" IsReadOnly="True" AutoGenerateColumns="True" />
+    </DockPanel>
+</Window>
