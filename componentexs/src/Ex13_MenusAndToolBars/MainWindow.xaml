@@ -1,0 +1,166 @@
+<Window x:Class="Ex13_MenusAndToolBars.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Ex13_MenusAndToolBars"
+        Title="Ex13 - Menu, ContextMenu, ToolBar, StatusBar" Height="640" Width="1060"
+        WindowStartupLocation="CenterScreen">
+    <Window.CommandBindings>
+        <!-- Built-in commands give menu items their InputGestureText (Ctrl+N ...) automatically -->
+        <CommandBinding Command="New" Executed="New_Executed" />
+        <CommandBinding Command="Open" Executed="Open_Executed" />
+        <CommandBinding Command="Save" Executed="Save_Executed" />
+    </Window.CommandBindings>
+
+    <DockPanel>
+        <!-- ===== Menu ===== -->
+        <Menu DockPanel.Dock="Top" FontSize="13">
+            <MenuItem Header="_File">
+                <!-- InputGestureText only DISPLAYS the shortcut; the Command binding makes it work -->
+                <MenuItem Header="_New" Command="New">
+                    <MenuItem.Icon>
+                        <Image Source="Imgs/new.png" Width="16" Height="16" />
+                    </MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="_Open..." Command="Open">
+                    <MenuItem.Icon>
+                        <Image Source="Imgs/open.png" Width="16" Height="16" />
+                    </MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="_Save" Command="Save">
+                    <MenuItem.Icon>
+                        <Image Source="Imgs/save.png" Width="16" Height="16" />
+                    </MenuItem.Icon>
+                </MenuItem>
+                <Separator />
+                <MenuItem Header="Recent files">
+                    <MenuItem Header="report.txt" Click="Menu_Click" />
+                    <MenuItem Header="notes.txt" Click="Menu_Click" />
+                </MenuItem>
+                <Separator />
+                <MenuItem Header="E_xit (just logs)" InputGestureText="Alt+F4" Click="Menu_Click" />
+            </MenuItem>
+            <MenuItem Header="_View">
+                <!-- IsCheckable + IsChecked: a toggle item -->
+                <MenuItem x:Name="miToolBar" Header="_Toolbar" IsCheckable="True" IsChecked="True" Click="ViewToggle_Click" />
+                <MenuItem x:Name="miStatusBar" Header="_Status bar" IsCheckable="True" IsChecked="True" Click="ViewToggle_Click" />
+                <Separator />
+                <MenuItem Header="Disabled item" IsEnabled="False" />
+            </MenuItem>
+            <!-- The tutorial's dynamic menu: filled recursively from a flat list in code -->
+            <MenuItem x:Name="miModules" Header="_Modules (built in code)" />
+            <!-- The same data with a HierarchicalDataTemplate (extra) -->
+            <MenuItem x:Name="miModules2" Header="Modules (_template)">
+                <MenuItem.ItemTemplate>
+                    <HierarchicalDataTemplate DataType="{x:Type local:MenuNode}" ItemsSource="{Binding Children}">
+                        <TextBlock Text="{Binding Header}" />
+                    </HierarchicalDataTemplate>
+                </MenuItem.ItemTemplate>
+            </MenuItem>
+        </Menu>
+
+        <!-- ===== ToolBarTray with two bands ===== -->
+        <ToolBarTray x:Name="trayTools" DockPanel.Dock="Top" Background="#FFEEF2F7">
+            <ToolBar Band="0" BandIndex="0" Header="File">
+                <Button Command="New" ToolTip="New (Ctrl+N)">
+                    <Image Source="Imgs/new.png" Width="20" Height="20" />
+                </Button>
+                <Button Command="Open" ToolTip="Open (Ctrl+O)">
+                    <Image Source="Imgs/open.png" Width="20" Height="20" />
+                </Button>
+                <Button Command="Save" ToolTip="Save (Ctrl+S)">
+                    <Image Source="Imgs/save.png" Width="20" Height="20" />
+                </Button>
+            </ToolBar>
+            <ToolBar Band="0" BandIndex="1" Header="Format">
+                <ToggleButton x:Name="tbBold" Content="B" FontWeight="Bold" Width="24" Click="Format_Click" />
+                <ToggleButton x:Name="tbItalic" Content="I" FontStyle="Italic" Width="24" Click="Format_Click" />
+                <Separator />
+                <ComboBox x:Name="cboSize" Width="60" SelectedIndex="1" SelectionChanged="CboSize_SelectionChanged">
+                    <ComboBoxItem Content="12" />
+                    <ComboBoxItem Content="14" />
+                    <ComboBoxItem Content="18" />
+                    <ComboBoxItem Content="24" />
+                </ComboBox>
+            </ToolBar>
+            <!-- Band 1 = a second row. Items that do not fit go to the overflow (▼) menu. -->
+            <ToolBar Band="1" BandIndex="0" Header="Overflow demo">
+                <Button Content="Always overflow" ToolBar.OverflowMode="Always" Click="Tool_Click" />
+                <Button Content="Never overflow" ToolBar.OverflowMode="Never" Click="Tool_Click" />
+                <Button Content="Tool 1" Click="Tool_Click" />
+                <Button Content="Tool 2" Click="Tool_Click" />
+                <Button Content="Tool 3" Click="Tool_Click" />
+                <Button Content="Tool 4" Click="Tool_Click" />
+                <Button Content="Tool 5" Click="Tool_Click" />
+            </ToolBar>
+        </ToolBarTray>
+
+        <!-- ===== StatusBar with a Grid as ItemsPanel (the tutorial's layout) ===== -->
+        <StatusBar x:Name="statusBar" DockPanel.Dock="Bottom">
+            <StatusBar.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="150" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="110" />
+                        </Grid.ColumnDefinitions>
+                    </Grid>
+                </ItemsPanelTemplate>
+            </StatusBar.ItemsPanel>
+            <StatusBarItem>
+                <TextBlock x:Name="txtStatus" Text="Ready" />
+            </StatusBarItem>
+            <Separator Grid.Column="1" />
+            <StatusBarItem Grid.Column="2">
+                <ProgressBar x:Name="pbStatus" Width="130" Height="14" Value="35" />
+            </StatusBarItem>
+            <Separator Grid.Column="3" />
+            <StatusBarItem Grid.Column="4">
+                <TextBlock x:Name="txtCaret" Text="Ln 1, Col 1" />
+            </StatusBarItem>
+        </StatusBar>
+
+        <!-- ===== Body with a ContextMenu ===== -->
+        <Grid Margin="10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="300" />
+            </Grid.ColumnDefinitions>
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="Right-click the text box for a custom ContextMenu:" Margin="0,0,0,4" />
+                <TextBox x:Name="txtEditor" AcceptsReturn="True" TextWrapping="Wrap" FontSize="14" VerticalScrollBarVisibility="Auto"
+                         SelectionChanged="TxtEditor_SelectionChanged"
+                         Text="Menus, tool bars and the status bar all live in a DockPanel.&#x0a;Select some text and use the context menu.">
+                    <TextBox.ContextMenu>
+                        <ContextMenu>
+                            <!-- Built-in editing commands: TextBox handles them itself -->
+                            <MenuItem Command="Cut" />
+                            <MenuItem Command="Copy" />
+                            <MenuItem Command="Paste" />
+                            <Separator />
+                            <MenuItem Command="SelectAll" />
+                            <MenuItem Header="UPPER CASE selection" Click="Upper_Click" />
+                            <MenuItem Header="Insert time" Click="InsertTime_Click" />
+                        </ContextMenu>
+                    </TextBox.ContextMenu>
+                </TextBox>
+            </DockPanel>
+            <StackPanel Grid.Column="1" Margin="12,0,0,0">
+                <TextBlock Text="Event log" FontWeight="Bold" />
+                <ListBox x:Name="lstLog" Height="300" FontFamily="Consolas" FontSize="11" Margin="0,4,0,0" />
+                <Border Background="#FFF6F0E0" Padding="10" Margin="0,10,0,0" CornerRadius="4">
+                    <TextBlock TextWrapping="Wrap" Text="Right-click here too: a ContextMenu shared from a Border.">
+                        <TextBlock.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem Header="Option A" IsCheckable="True" Click="Menu_Click" />
+                                <MenuItem Header="Option B" IsCheckable="True" Click="Menu_Click" />
+                            </ContextMenu>
+                        </TextBlock.ContextMenu>
+                    </TextBlock>
+                </Border>
+            </StackPanel>
+        </Grid>
+    </DockPanel>
+</Window>

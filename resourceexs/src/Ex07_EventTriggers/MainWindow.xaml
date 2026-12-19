@@ -1,0 +1,165 @@
+<Window x:Class="Ex07_EventTriggers.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Ex07 - Event Triggers and Animations" Height="620" Width="1000"
+        WindowStartupLocation="CenterScreen">
+    <Window.Resources>
+        <!-- 1. The tutorial's event trigger: on MouseEnter, animate Width and FontSize. -->
+        <Style x:Key="growButton" TargetType="Button">
+            <Setter Property="Width" Value="80" />
+            <Setter Property="Height" Value="40" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Margin" Value="0,0,10,0" />
+            <Style.Triggers>
+                <EventTrigger RoutedEvent="Mouse.MouseEnter">
+                    <EventTrigger.Actions>
+                        <BeginStoryboard>
+                            <Storyboard>
+                                <DoubleAnimation Duration="0:0:2" Storyboard.TargetProperty="Width" To="160" />
+                                <DoubleAnimation Duration="0:0:2" Storyboard.TargetProperty="FontSize" To="20" />
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </EventTrigger.Actions>
+                </EventTrigger>
+                <!-- Without a matching MouseLeave trigger the button would stay big forever. -->
+                <EventTrigger RoutedEvent="Mouse.MouseLeave">
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <!-- No "To": animate back to the base (non-animated) value. -->
+                            <DoubleAnimation Duration="0:0:0.5" Storyboard.TargetProperty="Width" />
+                            <DoubleAnimation Duration="0:0:0.5" Storyboard.TargetProperty="FontSize" />
+                        </Storyboard>
+                    </BeginStoryboard>
+                </EventTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- 3. A PROPERTY trigger that starts animations: EnterActions / ExitActions. -->
+        <Style x:Key="glowCard" TargetType="Border">
+            <Setter Property="Background" Value="White" />
+            <Setter Property="BorderBrush" Value="LightGray" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="12" />
+            <Setter Property="Margin" Value="0,0,10,0" />
+            <Setter Property="RenderTransformOrigin" Value="0.5,0.5" />
+            <Setter Property="RenderTransform">
+                <Setter.Value>
+                    <ScaleTransform />
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Trigger.EnterActions>
+                        <BeginStoryboard>
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleX" To="1.08" Duration="0:0:0.2" />
+                                <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleY" To="1.08" Duration="0:0:0.2" />
+                                <ColorAnimation Storyboard.TargetProperty="Background.Color" To="LightCyan" Duration="0:0:0.2" />
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </Trigger.EnterActions>
+                    <Trigger.ExitActions>
+                        <BeginStoryboard>
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleX" To="1" Duration="0:0:0.2" />
+                                <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleY" To="1" Duration="0:0:0.2" />
+                                <ColorAnimation Storyboard.TargetProperty="Background.Color" To="White" Duration="0:0:0.2" />
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </Trigger.ExitActions>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+
+    <TabControl Margin="8">
+        <TabItem Header="1. EventTrigger on MouseEnter">
+            <StackPanel Margin="12">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,12"
+                           Text="A property trigger waits for a property value; an EVENT trigger waits for a routed event and then runs actions - usually a Storyboard with animations. Move the mouse over the buttons." />
+                <StackPanel Orientation="Horizontal" Height="50">
+                    <Button Content="Hover" Style="{StaticResource growButton}" />
+                    <Button Content="Me" Style="{StaticResource growButton}" />
+                    <Button Content="Too" Style="{StaticResource growButton}" />
+                </StackPanel>
+                <TextBlock TextWrapping="Wrap" Foreground="DimGray" Margin="0,12,0,0"
+                           Text="Unlike property triggers, event triggers do not undo anything automatically: the MouseLeave trigger animates back explicitly." />
+            </StackPanel>
+        </TabItem>
+
+        <TabItem Header="2. Controlling a Storyboard">
+            <StackPanel Margin="12">
+                <!-- A named BeginStoryboard can be paused, resumed and stopped by other triggers. -->
+                <Canvas Height="120" Background="#FFF7F7F7">
+                    <Ellipse x:Name="ball" Width="40" Height="40" Fill="Tomato" Canvas.Left="0" Canvas.Top="40" />
+                </Canvas>
+                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                    <Button x:Name="btnStart" Content="Start" Padding="12,2" Margin="0,0,6,0" />
+                    <Button x:Name="btnPause" Content="Pause" Padding="12,2" Margin="0,0,6,0" />
+                    <Button x:Name="btnResume" Content="Resume" Padding="12,2" Margin="0,0,6,0" />
+                    <Button x:Name="btnStop" Content="Stop" Padding="12,2" />
+                </StackPanel>
+                <TextBlock TextWrapping="Wrap" Foreground="DimGray" Margin="0,10,0,0"
+                           Text="All of this is XAML only: EventTrigger + BeginStoryboard / PauseStoryboard / ResumeStoryboard / StopStoryboard. Note Storyboard.TargetProperty=&quot;(Canvas.Left)&quot; - attached properties go in parentheses." />
+                <!-- Property elements must come after all content (or before it), not in the middle. -->
+                <StackPanel.Triggers>
+                    <!-- SourceName = the element whose event we listen to. -->
+                    <EventTrigger RoutedEvent="Button.Click" SourceName="btnStart">
+                        <BeginStoryboard x:Name="ballStory">
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetName="ball" Storyboard.TargetProperty="(Canvas.Left)"
+                                                 From="0" To="600" Duration="0:0:2" AutoReverse="True" RepeatBehavior="Forever">
+                                    <DoubleAnimation.EasingFunction>
+                                        <BounceEase Bounces="2" EasingMode="EaseOut" />
+                                    </DoubleAnimation.EasingFunction>
+                                </DoubleAnimation>
+                                <ColorAnimation Storyboard.TargetName="ball" Storyboard.TargetProperty="Fill.Color"
+                                                From="Tomato" To="SteelBlue" Duration="0:0:2" AutoReverse="True" RepeatBehavior="Forever" />
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </EventTrigger>
+                    <EventTrigger RoutedEvent="Button.Click" SourceName="btnPause">
+                        <PauseStoryboard BeginStoryboardName="ballStory" />
+                    </EventTrigger>
+                    <EventTrigger RoutedEvent="Button.Click" SourceName="btnResume">
+                        <ResumeStoryboard BeginStoryboardName="ballStory" />
+                    </EventTrigger>
+                    <EventTrigger RoutedEvent="Button.Click" SourceName="btnStop">
+                        <StopStoryboard BeginStoryboardName="ballStory" />
+                    </EventTrigger>
+                </StackPanel.Triggers>
+            </StackPanel>
+        </TabItem>
+
+        <TabItem Header="3. Animations from property triggers">
+            <StackPanel Margin="12">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,12"
+                           Text="Trigger.EnterActions / ExitActions run storyboards when a property trigger becomes true / false - the smooth version of a plain Setter. Hover the cards." />
+                <StackPanel Orientation="Horizontal">
+                    <Border Style="{StaticResource glowCard}" Width="150">
+                        <TextBlock Text="Card one" />
+                    </Border>
+                    <Border Style="{StaticResource glowCard}" Width="150">
+                        <TextBlock Text="Card two" />
+                    </Border>
+                    <Border Style="{StaticResource glowCard}" Width="150">
+                        <TextBlock Text="Card three" />
+                    </Border>
+                </StackPanel>
+
+                <TextBlock FontWeight="Bold" Margin="0,24,0,6" Text="EventTrigger on Loaded: runs once when the element appears" />
+                <TextBlock Text="Welcome!" FontSize="28" FontWeight="Bold" Foreground="SeaGreen" Opacity="0">
+                    <TextBlock.Triggers>
+                        <EventTrigger RoutedEvent="FrameworkElement.Loaded">
+                            <BeginStoryboard>
+                                <Storyboard>
+                                    <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:3" />
+                                </Storyboard>
+                            </BeginStoryboard>
+                        </EventTrigger>
+                    </TextBlock.Triggers>
+                </TextBlock>
+            </StackPanel>
+        </TabItem>
+    </TabControl>
+</Window>

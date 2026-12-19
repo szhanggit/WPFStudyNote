@@ -1,0 +1,109 @@
+<Window x:Class="Ex04_TreesInPractice.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Ex04_TreesInPractice"
+        Title="Ex04 - What the Trees Are Used For" Height="600" Width="980"
+        WindowStartupLocation="CenterScreen">
+    <Window.Resources>
+        <SolidColorBrush x:Key="accent" Color="SteelBlue" />
+    </Window.Resources>
+
+    <TabControl Margin="8">
+        <!-- 1. Logical tree: property value inheritance, DataContext, resource lookup -->
+        <TabItem Header="1. Logical tree at work">
+            <Grid Margin="10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="300" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="FontSize of the outer panel" />
+                    <Slider x:Name="sldFont" Minimum="10" Maximum="24" Value="14" />
+                    <TextBlock Text="Foreground of the outer panel" Margin="0,8,0,0" />
+                    <ComboBox x:Name="cboColor" SelectedIndex="0">
+                        <ComboBoxItem Content="Black" />
+                        <ComboBoxItem Content="DarkGreen" />
+                        <ComboBoxItem Content="Purple" />
+                    </ComboBox>
+                    <Button Content="Change the panel's DataContext" Margin="0,12,0,0" Click="ChangeDataContext_Click" />
+                    <Button Content="Replace the 'accent' resource on the panel" Margin="0,6,0,0" Click="ReplaceAccent_Click" />
+                    <TextBlock TextWrapping="Wrap" Foreground="DimGray" Margin="0,12,0,0"
+                               Text="Nothing inside the panel sets FontSize, Foreground or DataContext, and the accent brush is looked up with DynamicResource. Every value travels down (or is searched for upward) along the logical tree." />
+                </StackPanel>
+
+                <!-- Sets inheritable properties once; every descendant picks them up. -->
+                <Border Grid.Column="1" Margin="12,0,0,0" BorderBrush="Gray" BorderThickness="1" Padding="10">
+                    <StackPanel x:Name="outerPanel"
+                                TextElement.FontSize="{Binding Value, ElementName=sldFont}"
+                                TextElement.Foreground="{Binding SelectedItem.Content, ElementName=cboColor}">
+                        <TextBlock Text="A TextBlock" />
+                        <Label Content="A Label" />
+                        <GroupBox Header="A GroupBox header">
+                            <StackPanel>
+                                <TextBlock Text="Nested two levels deep" />
+                                <!-- DataContext is inherited too: these bindings have no Source. -->
+                                <TextBlock Text="{Binding Name, StringFormat='DataContext.Name = {0}'}" />
+                                <TextBlock Text="{Binding City, StringFormat='DataContext.City = {0}'}" />
+                            </StackPanel>
+                        </GroupBox>
+                        <!-- Resource lookup walks UP: panel resources first, then Window, then App. -->
+                        <Border Background="{DynamicResource accent}" Padding="8" Margin="0,8,0,0">
+                            <TextBlock Text="Background = {DynamicResource accent}" Foreground="White" />
+                        </Border>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </TabItem>
+
+        <!-- 2. Visual tree: hit testing -->
+        <TabItem Header="2. Hit testing (visual tree)">
+            <Grid Margin="10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="330" />
+                </Grid.ColumnDefinitions>
+                <Canvas x:Name="hitCanvas" Background="White" MouseLeftButtonDown="HitCanvas_MouseLeftButtonDown">
+                    <Rectangle x:Name="rectBack" Canvas.Left="40" Canvas.Top="40" Width="220" Height="160" Fill="LightSteelBlue" />
+                    <Ellipse x:Name="ellipseMiddle" Canvas.Left="140" Canvas.Top="90" Width="180" Height="160" Fill="#AAFFA07A" />
+                    <!-- Background null: NOT hit-testable inside, only its border is. -->
+                    <Border x:Name="borderNull" Canvas.Left="80" Canvas.Top="220" Width="170" Height="90"
+                            BorderBrush="DarkRed" BorderThickness="3">
+                        <TextBlock Text="Background = null" Margin="6" IsHitTestVisible="False" />
+                    </Border>
+                    <!-- Transparent: invisible, but hit-testable everywhere. -->
+                    <Border x:Name="borderTransparent" Canvas.Left="290" Canvas.Top="220" Width="170" Height="90"
+                            BorderBrush="DarkGreen" BorderThickness="3" Background="Transparent">
+                        <TextBlock Text="Background = Transparent" Margin="6" IsHitTestVisible="False" />
+                    </Border>
+                </Canvas>
+                <StackPanel Grid.Column="1" Margin="10,0,0,0">
+                    <TextBlock TextWrapping="Wrap"
+                               Text="Click anywhere on the canvas. VisualTreeHelper.HitTest walks the visual tree and reports EVERY element under the point, top-most first - not only the one that gets the mouse event." />
+                    <CheckBox x:Name="chkEllipseHit" Content="Ellipse IsHitTestVisible" IsChecked="True" Margin="0,8,0,0"
+                              Checked="ChkEllipseHit_Changed" Unchecked="ChkEllipseHit_Changed" />
+                    <ListBox x:Name="lstHits" Height="300" Margin="0,8,0,0" FontFamily="Consolas" />
+                </StackPanel>
+            </Grid>
+        </TabItem>
+
+        <!-- 3. Visual tree: rendering-only children -->
+        <TabItem Header="3. Visuals that are not elements">
+            <Grid Margin="10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="330" />
+                </Grid.ColumnDefinitions>
+                <Border BorderBrush="Gray" BorderThickness="1" Background="White"
+                        MouseLeftButtonDown="DotsArea_MouseLeftButtonDown" MouseRightButtonDown="DotsArea_MouseRightButtonDown">
+                    <local:DotsHost x:Name="dots" />
+                </Border>
+                <StackPanel Grid.Column="1" Margin="10,0,0,0">
+                    <TextBlock TextWrapping="Wrap"
+                               Text="Left-click to add a dot, right-click a dot to remove it. Each dot is a DrawingVisual: the cheapest thing WPF can draw. It lives only in the visual tree." />
+                    <Button Content="Clear" HorizontalAlignment="Left" Padding="10,2" Margin="0,8,0,0" Click="ClearDots_Click" />
+                    <TextBlock x:Name="txtDots" Margin="0,12,0,0" FontFamily="Consolas" TextWrapping="Wrap" />
+                </StackPanel>
+            </Grid>
+        </TabItem>
+    </TabControl>
+</Window>

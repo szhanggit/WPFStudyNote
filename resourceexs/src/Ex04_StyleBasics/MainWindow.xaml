@@ -1,0 +1,138 @@
+<Window x:Class="Ex04_StyleBasics.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Ex04 - Style Basics" Height="620" Width="1000"
+        WindowStartupLocation="CenterScreen">
+    <Window.Resources>
+        <!--
+            1. A keyed style WITHOUT TargetType (the tutorial's btnStyle).
+            Property names need an owner prefix ("Control.Foreground") because the style
+            does not know which type it will be applied to.
+        -->
+        <Style x:Key="btnStyle">
+            <Setter Property="Control.FontFamily" Value="KaiTi" />
+            <Setter Property="Control.FontSize" Value="16" />
+            <Setter Property="Control.Foreground" Value="Blue" />
+            <!-- 3. Nested setter: a value that cannot be written as a simple string. -->
+            <Setter Property="Control.Background">
+                <Setter.Value>
+                    <LinearGradientBrush StartPoint="1,0" EndPoint="1,1">
+                        <GradientStop Offset="0.1" Color="White" />
+                        <GradientStop Offset="0.5" Color="LightGreen" />
+                        <GradientStop Offset="1" Color="White" />
+                    </LinearGradientBrush>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="Control.BorderBrush" Value="Red" />
+        </Style>
+
+        <!-- A keyed style WITH TargetType: no prefixes needed, checked by the compiler. -->
+        <Style x:Key="warningText" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="DarkRed" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Background" Value="#FFFFF0F0" />
+            <Setter Property="Padding" Value="6,3" />
+        </Style>
+    </Window.Resources>
+
+    <TabControl Margin="8">
+        <!-- Keyed styles -->
+        <TabItem Header="1. Keyed styles (x:Key)">
+            <StackPanel Margin="12">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,10"
+                           Text="A style is a collection of property values (Setters). Define it once in Resources with x:Key, apply it with Style=&quot;{StaticResource key}&quot;." />
+                <WrapPanel>
+                    <Button Content="Style=btnStyle" Style="{StaticResource btnStyle}" Width="150" Height="40" Margin="0,0,8,8" />
+                    <Button Content="Style=btnStyle" Style="{StaticResource btnStyle}" Width="150" Height="40" Margin="0,0,8,8" />
+                    <Button Content="No style" Width="150" Height="40" Margin="0,0,8,8" />
+                </WrapPanel>
+                <!-- A style without TargetType can be shared by different control types. -->
+                <Label Content="A Label using the same btnStyle" Style="{StaticResource btnStyle}" BorderThickness="1" Width="310" HorizontalAlignment="Left" />
+                <TextBlock Text="A TextBlock with Style=warningText" Style="{StaticResource warningText}" Margin="0,10,0,0" HorizontalAlignment="Left" />
+                <!-- A local value always beats a style setter. -->
+                <Button Content="btnStyle, but Foreground=&quot;DarkOrange&quot; set locally" Style="{StaticResource btnStyle}"
+                        Foreground="DarkOrange" Height="40" Width="310" HorizontalAlignment="Left" Margin="0,10,0,0" />
+            </StackPanel>
+        </TabItem>
+
+        <!-- Implicit styles -->
+        <TabItem Header="2. Implicit styles (TargetType only)">
+            <!-- The style lives in this Grid's resources: it affects only buttons inside the Grid. -->
+            <Grid Margin="12">
+                <Grid.Resources>
+                    <!-- No x:Key: applied automatically to every Button in scope. -->
+                    <Style TargetType="Button">
+                        <Setter Property="FontFamily" Value="Microsoft YaHei UI" />
+                        <Setter Property="Foreground" Value="Purple" />
+                        <Setter Property="Background">
+                            <Setter.Value>
+                                <SolidColorBrush Color="Gainsboro" />
+                            </Setter.Value>
+                        </Setter>
+                        <Setter Property="BorderBrush" Value="Blue" />
+                        <Setter Property="Width" Value="108" />
+                        <Setter Property="Height" Value="39" />
+                        <Setter Property="Margin" Value="0,0,8,8" />
+                    </Style>
+                </Grid.Resources>
+                <StackPanel>
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,10"
+                               Text="A style with TargetType and no x:Key becomes the default style of that type within its scope. Style=&quot;{x:Null}&quot; opts a single control out." />
+                    <WrapPanel>
+                        <Button Content="OK" />
+                        <Button Content="Apply" />
+                        <Button Content="Cancel" Style="{x:Null}" Width="108" Height="39" Margin="0,0,8,8" />
+                    </WrapPanel>
+                    <TextBlock Text="The third button uses Style=&quot;{x:Null}&quot;" Foreground="DimGray" />
+                    <TextBlock TextWrapping="Wrap" Foreground="DimGray" Margin="0,14,0,0"
+                               Text="Note: an implicit style applies to the exact type only. A class derived from Button (e.g. a ToggleButton is NOT a Button, but RepeatButton is a ButtonBase) does not pick it up automatically." />
+                    <RepeatButton Content="RepeatButton" Width="108" Height="39" HorizontalAlignment="Left" Margin="0,6,0,0" />
+                </StackPanel>
+            </Grid>
+        </TabItem>
+
+        <!-- Nested setters -->
+        <TabItem Header="3. Nested setters">
+            <StackPanel Margin="12">
+                <StackPanel.Resources>
+                    <Style x:Key="fancyBorder" TargetType="Border">
+                        <Setter Property="CornerRadius" Value="8" />
+                        <Setter Property="Padding" Value="14" />
+                        <Setter Property="Margin" Value="0,0,0,10" />
+                        <Setter Property="BorderThickness" Value="2" />
+                        <!-- Property element syntax for complex values -->
+                        <Setter Property="Background">
+                            <Setter.Value>
+                                <RadialGradientBrush>
+                                    <GradientStop Offset="0" Color="LightYellow" />
+                                    <GradientStop Offset="1" Color="Orange" />
+                                </RadialGradientBrush>
+                            </Setter.Value>
+                        </Setter>
+                        <Setter Property="BorderBrush">
+                            <Setter.Value>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Offset="0" Color="Red" />
+                                    <GradientStop Offset="1" Color="Purple" />
+                                </LinearGradientBrush>
+                            </Setter.Value>
+                        </Setter>
+                        <Setter Property="Effect">
+                            <Setter.Value>
+                                <DropShadowEffect BlurRadius="8" ShadowDepth="3" Opacity="0.4" />
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </StackPanel.Resources>
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,10"
+                           Text="Some values (gradients, effects, templates, transforms) cannot be written as a string. Use &lt;Setter.Value&gt; with a nested element. Template, ContentTemplate and HeaderTemplate are set the same way (see templateexs)." />
+                <Border Style="{StaticResource fancyBorder}" Width="320" HorizontalAlignment="Left">
+                    <TextBlock Text="Border with a radial gradient, gradient border brush and drop shadow - all from one style." TextWrapping="Wrap" />
+                </Border>
+                <Border Style="{StaticResource fancyBorder}" Width="320" HorizontalAlignment="Left">
+                    <TextBlock Text="A second Border, same style." />
+                </Border>
+            </StackPanel>
+        </TabItem>
+    </TabControl>
+</Window>

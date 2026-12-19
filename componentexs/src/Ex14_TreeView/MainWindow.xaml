@@ -1,0 +1,97 @@
+<Window x:Class="Ex14_TreeView.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Ex14_TreeView"
+        Title="Ex14 - TreeView" Height="640" Width="1100"
+        WindowStartupLocation="CenterScreen">
+    <Grid Margin="10">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- 1. Static items written in XAML -->
+        <DockPanel Margin="0,0,8,0">
+            <TextBlock DockPanel.Dock="Top" FontWeight="Bold" Text="1. TreeViewItems in XAML" />
+            <TextBlock DockPanel.Dock="Bottom" x:Name="txtStatic" TextWrapping="Wrap" FontFamily="Consolas" FontSize="11" Margin="0,6,0,0" Height="60" />
+            <TreeView x:Name="tvStatic" Margin="0,4,0,0" SelectedItemChanged="TvStatic_SelectedItemChanged">
+                <TreeViewItem Header="System" IsExpanded="True">
+                    <TreeViewItem Header="Users" />
+                    <TreeViewItem Header="Roles" />
+                    <TreeViewItem Header="Menus" />
+                </TreeViewItem>
+                <TreeViewItem Header="Master data">
+                    <TreeViewItem Header="Products">
+                        <TreeViewItem Header="Product types" />
+                        <TreeViewItem Header="Product list" />
+                    </TreeViewItem>
+                    <TreeViewItem Header="Warehouses" />
+                </TreeViewItem>
+                <!-- Header can be any content -->
+                <TreeViewItem>
+                    <TreeViewItem.Header>
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse Width="10" Height="10" Fill="OrangeRed" Margin="0,0,4,0" />
+                            <TextBlock Text="Rich header" FontWeight="Bold" />
+                        </StackPanel>
+                    </TreeViewItem.Header>
+                    <TreeViewItem>
+                        <TreeViewItem.Header>
+                            <CheckBox Content="A CheckBox node" />
+                        </TreeViewItem.Header>
+                    </TreeViewItem>
+                </TreeViewItem>
+            </TreeView>
+        </DockPanel>
+
+        <!-- 2. Built in code (the tutorial's recursive LoadTreeViewItems) -->
+        <DockPanel Grid.Column="1" Margin="4,0">
+            <TextBlock DockPanel.Dock="Top" FontWeight="Bold" Text="2. TreeViewItems created in code (recursion)" />
+            <StackPanel DockPanel.Dock="Bottom" Margin="0,6,0,0">
+                <StackPanel Orientation="Horizontal">
+                    <TextBox x:Name="txtNewName" Width="120" Text="New node" Margin="0,0,6,0" />
+                    <Button Content="Add child" Padding="6,1" Margin="0,0,6,0" Click="AddChild_Click" />
+                    <Button Content="Remove" Padding="6,1" Click="Remove_Click" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                    <Button Content="Expand all" Padding="6,1" Margin="0,0,6,0" Click="ExpandAll_Click" />
+                    <Button Content="Collapse all" Padding="6,1" Click="CollapseAll_Click" />
+                </StackPanel>
+                <TextBlock x:Name="txtCode" TextWrapping="Wrap" FontFamily="Consolas" FontSize="11" Margin="0,6,0,0" Height="40" />
+            </StackPanel>
+            <TreeView x:Name="tvMenus" Margin="0,4,0,0" SelectedItemChanged="TvMenus_SelectedItemChanged" />
+        </DockPanel>
+
+        <!-- 3. Data binding with HierarchicalDataTemplate -->
+        <DockPanel Grid.Column="2" Margin="8,0,0,0">
+            <TextBlock DockPanel.Dock="Top" FontWeight="Bold" Text="3. ItemsSource + HierarchicalDataTemplate" />
+            <StackPanel DockPanel.Dock="Bottom" Margin="0,6,0,0">
+                <StackPanel Orientation="Horizontal">
+                    <TextBox x:Name="txtFind" Width="120" Text="Suppliers" Margin="0,0,6,0" />
+                    <Button Content="Find and select" Padding="6,1" Margin="0,0,6,0" Click="Find_Click" />
+                    <Button Content="Add to selected" Padding="6,1" Click="AddData_Click" />
+                </StackPanel>
+                <TextBlock x:Name="txtData" TextWrapping="Wrap" FontFamily="Consolas" FontSize="11" Margin="0,6,0,0" Height="60" />
+            </StackPanel>
+            <TreeView x:Name="tvData" Margin="0,4,0,0" SelectedItemChanged="TvData_SelectedItemChanged">
+                <!-- Bind each generated TreeViewItem's IsExpanded / IsSelected to the node -->
+                <TreeView.ItemContainerStyle>
+                    <Style TargetType="TreeViewItem">
+                        <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+                        <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}" />
+                    </Style>
+                </TreeView.ItemContainerStyle>
+                <TreeView.ItemTemplate>
+                    <!-- ItemsSource on the template = where the children come from -->
+                    <HierarchicalDataTemplate DataType="{x:Type local:MenuNode}" ItemsSource="{Binding SubItems}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{Binding MenuName}" />
+                            <TextBlock Text="{Binding SubItems.Count, StringFormat=' ({0})'}" Foreground="Gray" />
+                        </StackPanel>
+                    </HierarchicalDataTemplate>
+                </TreeView.ItemTemplate>
+            </TreeView>
+        </DockPanel>
+    </Grid>
+</Window>

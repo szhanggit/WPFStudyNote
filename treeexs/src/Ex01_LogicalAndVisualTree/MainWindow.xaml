@@ -1,0 +1,38 @@
+<Window x:Class="Ex01_LogicalAndVisualTree.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Ex01 - Logical Tree vs Visual Tree" Height="640" Width="1000"
+        WindowStartupLocation="CenterScreen"
+        ContentRendered="Window_ContentRendered">
+    <Grid Margin="10">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="330" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- The sample UI whose trees we print. It is written in XAML with only a few elements... -->
+        <DockPanel>
+            <TextBlock DockPanel.Dock="Top" FontWeight="Bold" Text="Sample UI (what you wrote in XAML)" Margin="0,0,0,4" />
+            <Border x:Name="sampleRoot" BorderBrush="SteelBlue" BorderThickness="1" Padding="8">
+                <StackPanel x:Name="samplePanel">
+                    <Label x:Name="lblName" Content="Name:" />
+                    <TextBox x:Name="txtName" Text="Leah" />
+                    <CheckBox x:Name="chkVip" Content="VIP" Margin="0,6" />
+                    <Button x:Name="btnSave" Content="Save" Width="80" HorizontalAlignment="Left" />
+                </StackPanel>
+            </Border>
+        </DockPanel>
+
+        <!-- ...the visual tree shows the many elements that the controls' templates add. -->
+        <DockPanel Grid.Column="1" Margin="10,0,0,0">
+            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,6">
+                <Button Padding="10,3" Margin="0,0,6,0" Click="ShowLogicTree">Logical tree</Button>
+                <Button Padding="10,3" Margin="0,0,6,0" Click="ShowVisualTree">Visual tree</Button>
+                <CheckBox x:Name="chkWholeWindow" Content="Start from the Window (otherwise from the sample Border)"
+                          VerticalAlignment="Center" Margin="10,0,0,0" />
+            </StackPanel>
+            <TextBlock x:Name="txtSummary" DockPanel.Dock="Top" TextWrapping="Wrap" Margin="0,0,0,6" Foreground="DimGray" />
+            <TreeView x:Name="tvTrees" FontFamily="Consolas" />
+        </DockPanel>
+    </Grid>
+</Window>

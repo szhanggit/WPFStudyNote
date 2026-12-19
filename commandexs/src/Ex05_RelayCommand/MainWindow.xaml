@@ -1,0 +1,70 @@
+<Window x:Class="Ex05_RelayCommand.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Ex05_RelayCommand"
+        Title="Ex05 - RelayCommand in a ViewModel" Height="520" Width="760"
+        WindowStartupLocation="CenterScreen">
+
+    <!-- The ViewModel is created in XAML; code-behind stays empty. -->
+    <Window.DataContext>
+        <local:StudentInfoViewModel />
+    </Window.DataContext>
+
+    <!-- Commands from the ViewModel can be bound to gestures too. -->
+    <Window.InputBindings>
+        <KeyBinding Gesture="Ctrl+Enter" Command="{Binding AddStudentCmd}" />
+    </Window.InputBindings>
+
+    <DockPanel Margin="10">
+        <GroupBox DockPanel.Dock="Top" Header="New student (Add is enabled only when the input is valid; Ctrl+Enter also adds)" Padding="8">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="Name" VerticalAlignment="Center" />
+                <!-- UpdateSourceTrigger=PropertyChanged: the VM sees every key press, so Add updates at once. -->
+                <TextBox Width="150" Margin="6,0,14,0"
+                         Text="{Binding NewName, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBlock Text="Age" VerticalAlignment="Center" />
+                <TextBox Width="60" Margin="6,0,14,0"
+                         Text="{Binding NewAge, UpdateSourceTrigger=PropertyChanged}" />
+                <Button Content="Add student" Padding="10,2" Command="{Binding AddStudentCmd}" />
+            </StackPanel>
+        </GroupBox>
+
+        <StatusBar DockPanel.Dock="Bottom">
+            <TextBlock Text="{Binding Message}" />
+        </StatusBar>
+
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,6">
+            <Button Content="Delete selected" Padding="10,2" Margin="0,0,6,0"
+                    Command="{Binding DeleteStudentCmd}"
+                    CommandParameter="{Binding SelectedStudent}" />
+            <Button Content="Clear all" Padding="10,2" Margin="0,0,6,0" Command="{Binding ClearCmd}" />
+            <!-- A constant CommandParameter -->
+            <Button Content="Send a parameter" Padding="10,2"
+                    Command="{Binding SayHelloCmd}" CommandParameter="Hello from the button" />
+        </StackPanel>
+
+        <ListView ItemsSource="{Binding Students}" SelectedItem="{Binding SelectedStudent}" Margin="0,8,0,0">
+            <ListView.View>
+                <GridView>
+                    <GridViewColumn Header="Id" Width="50" DisplayMemberBinding="{Binding StuId}" />
+                    <GridViewColumn Header="Name" Width="200" DisplayMemberBinding="{Binding StuName}" />
+                    <GridViewColumn Header="Age" Width="60" DisplayMemberBinding="{Binding Age}" />
+                    <GridViewColumn Header="" Width="90">
+                        <GridViewColumn.CellTemplate>
+                            <DataTemplate>
+                                <!--
+                                    Inside a row the DataContext is the StudentInfo, so we reach the
+                                    window's ViewModel with RelativeSource FindAncestor, and pass the
+                                    row's student itself as the parameter.
+                                -->
+                                <Button Content="Delete" Padding="6,0"
+                                        Command="{Binding DataContext.DeleteStudentCmd, RelativeSource={RelativeSource AncestorType=Window}}"
+                                        CommandParameter="{Binding}" />
+                            </DataTemplate>
+                        </GridViewColumn.CellTemplate>
+                    </GridViewColumn>
+                </GridView>
+            </ListView.View>
+        </ListView>
+    </DockPanel>
+</Window>

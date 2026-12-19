@@ -1,0 +1,11 @@
+<Page x:Class="Ex09_FrameNavigation.Pages.MenuInfoPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Title="Menus" Background="#FFFFF8EE">
+    <StackPanel Margin="20">
+        <TextBlock Text="Menu management (MenuInfoPage.xaml)" FontSize="18" FontWeight="Bold" Foreground="DarkOrange" />
+        <TextBlock Text="Reached by a Hyperlink or by a URI. Every navigation creates a NEW instance of this page." Margin="0,6,0,12" TextWrapping="Wrap" />
+        <TextBlock x:Name="txtCreated" FontFamily="Consolas" />
+        <Button Content="NavigationService.GoBack()" HorizontalAlignment="Left" Padding="8,2" Margin="0,12,0,0" Click="Back_Click" />
+    </StackPanel>
+</Page>

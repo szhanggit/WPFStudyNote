@@ -1,0 +1,93 @@
+<Window x:Class="Ex03_ToggleButtons.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Ex03 - RadioButton, CheckBox, ToggleButton" Height="600" Width="1000"
+        WindowStartupLocation="CenterScreen">
+    <Grid Margin="14">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- RadioButton -->
+        <StackPanel Margin="0,0,12,0">
+            <TextBlock FontWeight="Bold" FontSize="14" Text="RadioButton - one choice per group" />
+            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                <TextBlock Text="Gender:" Width="80" />
+                <!-- The tutorial's example: same GroupName = mutually exclusive -->
+                <RadioButton Name="rbtnMale" Content="Male" GroupName="sex" IsChecked="True" Margin="0,0,12,0" Checked="Rbtn_Checked" />
+                <RadioButton Name="rbtnFemale" Content="Female" GroupName="sex" Checked="Rbtn_Checked" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                <TextBlock Text="Grade:" Width="80" />
+                <RadioButton Content="1" GroupName="grade" Margin="0,0,12,0" Checked="Rbtn_Checked" />
+                <RadioButton Content="2" GroupName="grade" Margin="0,0,12,0" Checked="Rbtn_Checked" IsChecked="True" />
+                <RadioButton Content="3" GroupName="grade" Checked="Rbtn_Checked" />
+            </StackPanel>
+            <!-- Without GroupName, RadioButtons in the same PARENT panel form a group -->
+            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                <TextBlock Text="Shift:" Width="80" />
+                <RadioButton Content="Day" Margin="0,0,12,0" IsChecked="True" Checked="Rbtn_Checked" />
+                <RadioButton Content="Night" Checked="Rbtn_Checked" />
+            </StackPanel>
+            <TextBlock x:Name="txtRadio" Margin="0,10,0,0" FontFamily="Consolas" />
+            <TextBlock TextWrapping="Wrap" Foreground="DimGray" Margin="0,8,0,0"
+                       Text="Same group: only one can be checked. Different groups: independent. Without GroupName, the buttons sharing a parent panel form an implicit group (the Shift row). The Checked event is used most; Unchecked only when un-checking needs handling." />
+
+            <TextBlock FontWeight="Bold" FontSize="14" Text="ToggleButton - the common base class" Margin="0,24,0,0" />
+            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                <ToggleButton x:Name="tbBold" Content="B" FontWeight="Bold" Width="32" Margin="0,0,4,0" />
+                <ToggleButton x:Name="tbItalic" Content="I" FontStyle="Italic" Width="32" Margin="0,0,4,0" />
+                <ToggleButton x:Name="tbUnder" Content="U" Width="32" Margin="0,0,12,0" />
+                <TextBlock Text="Sample text" FontSize="16" VerticalAlignment="Center">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsChecked, ElementName=tbBold}" Value="True">
+                                    <Setter Property="FontWeight" Value="Bold" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding IsChecked, ElementName=tbItalic}" Value="True">
+                                    <Setter Property="FontStyle" Value="Italic" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding IsChecked, ElementName=tbUnder}" Value="True">
+                                    <Setter Property="TextDecorations" Value="Underline" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </StackPanel>
+            <TextBlock TextWrapping="Wrap" Foreground="DimGray" Margin="0,8,0,0"
+                       Text="RadioButton and CheckBox both derive from ToggleButton (which derives from ButtonBase → ContentControl). A plain ToggleButton looks like a button that stays pressed." />
+        </StackPanel>
+
+        <!-- CheckBox -->
+        <StackPanel Grid.Column="1" Margin="12,0,0,0">
+            <TextBlock FontWeight="Bold" FontSize="14" Text="CheckBox - several choices" />
+            <TextBlock Text="Courses (IsThreeState = True: click cycles checked → indeterminate → unchecked):" TextWrapping="Wrap" Margin="0,8,0,4" />
+            <WrapPanel x:Name="wpCourses">
+                <CheckBox Content="C++ Programming" IsThreeState="True" Margin="0,0,14,6" Click="Chk_Click" />
+                <CheckBox Content="Advanced Math" IsThreeState="True" Margin="0,0,14,6" Click="Chk_Click" />
+                <CheckBox Content="C# Programming" IsThreeState="True" Margin="0,0,14,6" Click="Chk_Click" />
+                <CheckBox Content="SQL Server Basics" IsThreeState="True" Margin="0,0,14,6" Click="Chk_Click" />
+            </WrapPanel>
+            <TextBlock x:Name="txtSure" Margin="0,6,0,0" TextWrapping="Wrap" />
+            <TextBlock x:Name="txtNotSure" Margin="0,2,0,0" TextWrapping="Wrap" Foreground="Gray" />
+
+            <TextBlock Text="Checked / Unchecked events (two-state):" Margin="0,18,0,4" />
+            <StackPanel Orientation="Horizontal">
+                <CheckBox Content="Newsletter" Margin="0,0,14,0" Checked="Chk2_Checked" Unchecked="Chk2_Unchecked" />
+                <CheckBox Content="Notifications" Margin="0,0,14,0" Checked="Chk2_Checked" Unchecked="Chk2_Unchecked" />
+            </StackPanel>
+            <ListBox x:Name="lstEvents" Height="120" Margin="0,6,0,0" FontFamily="Consolas" />
+
+            <TextBlock Text="&quot;Select all&quot; with an indeterminate state:" Margin="0,18,0,4" />
+            <CheckBox x:Name="chkAll" Content="All toppings" IsThreeState="True" Click="ChkAll_Click" />
+            <StackPanel x:Name="spToppings" Margin="20,4,0,0">
+                <CheckBox Content="Cheese" Click="Topping_Click" />
+                <CheckBox Content="Mushroom" Click="Topping_Click" />
+                <CheckBox Content="Olive" Click="Topping_Click" />
+            </StackPanel>
+        </StackPanel>
+    </Grid>
+</Window>

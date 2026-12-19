@@ -1,0 +1,114 @@
+<Window x:Class="Ex02_TextControls.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Ex02 - TextBox, PasswordBox, TextBlock" Height="640" Width="1040"
+        WindowStartupLocation="CenterScreen">
+    <TabControl Margin="8">
+        <!-- 1. TextBox -->
+        <TabItem Header="1. TextBox">
+            <Grid Margin="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Margin="0,0,12,0">
+                    <TextBlock FontWeight="Bold" Text="The tutorial's login check (TextChanged)" />
+                    <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                        <Label Content="User name:" Width="80" />
+                        <!-- Name and x:Name are interchangeable here: Name maps to x:Name (RuntimeNameProperty) -->
+                        <TextBox x:Name="txtUName" Width="160" Height="23" TextAlignment="Left" TextWrapping="NoWrap"
+                                 VerticalContentAlignment="Center" TextChanged="TxtUName_TextChanged">
+                            <TextBox.Text>admin</TextBox.Text>
+                        </TextBox>
+                    </StackPanel>
+                    <Label x:Name="lblMsg" Foreground="Red" Margin="80,0,0,0" />
+
+                    <TextBlock FontWeight="Bold" Text="Common properties" Margin="0,12,0,6" />
+                    <TextBox Text="MaxLength = 10" MaxLength="10" Margin="0,0,0,4" />
+                    <TextBox Text="IsReadOnly = True (can select and copy)" IsReadOnly="True" Background="#FFF4F4F4" Margin="0,0,0,4" />
+                    <TextBox Text="CharacterCasing = Upper" CharacterCasing="Upper" Margin="0,0,0,4" />
+                    <TextBox Text="TextAlignment = Right" TextAlignment="Right" Margin="0,0,0,4" />
+                    <TextBox Height="70" Margin="0,0,0,4" TextWrapping="Wrap" AcceptsReturn="True" AcceptsTab="True"
+                             VerticalScrollBarVisibility="Auto"
+                             Text="Multi-line: TextWrapping=Wrap, AcceptsReturn=True (Enter makes a new line), AcceptsTab=True, VerticalScrollBarVisibility=Auto." />
+                    <TextBox SpellCheck.IsEnabled="True" Language="en-US" Text="SpellCheck.IsEnabled: thiss wordd is wrongg" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Margin="12,0,0,0">
+                    <TextBlock FontWeight="Bold" Text="Selection and editing from code" />
+                    <TextBox x:Name="txtEdit" Height="60" TextWrapping="Wrap" Margin="0,6,0,6"
+                             Text="Windows Presentation Foundation is a UI framework." SelectionChanged="TxtEdit_SelectionChanged" />
+                    <WrapPanel>
+                        <Button Content="Select &quot;Presentation&quot;" Padding="6,2" Margin="0,0,6,6" Click="SelectWord_Click" />
+                        <Button Content="SelectAll" Padding="6,2" Margin="0,0,6,6" Click="SelectAll_Click" />
+                        <Button Content="Insert at caret" Padding="6,2" Margin="0,0,6,6" Click="Insert_Click" />
+                        <Button Content="AppendText" Padding="6,2" Margin="0,0,6,6" Click="Append_Click" />
+                        <Button Content="Undo" Padding="6,2" Margin="0,0,6,6" Click="Undo_Click" />
+                        <Button Content="Clear" Padding="6,2" Margin="0,0,6,6" Click="Clear_Click" />
+                    </WrapPanel>
+                    <TextBlock x:Name="txtSelInfo" FontFamily="Consolas" />
+                </StackPanel>
+            </Grid>
+        </TabItem>
+
+        <!-- 2. PasswordBox -->
+        <TabItem Header="2. PasswordBox">
+            <StackPanel Margin="12" Width="420" HorizontalAlignment="Left">
+                <StackPanel Orientation="Horizontal">
+                    <Label Content="Password:" Width="80" />
+                    <PasswordBox Name="txtUPwd" Password="123456" PasswordChar="*" Width="160" Height="23" MaxLength="16"
+                                 VerticalContentAlignment="Center" PasswordChanged="TxtUPwd_PasswordChanged" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                    <Label Content="PasswordChar:" Width="80" />
+                    <PasswordBox PasswordChar="●" Password="secret" Width="160" Height="23" VerticalContentAlignment="Center" />
+                </StackPanel>
+                <TextBlock x:Name="txtPwdInfo" Margin="80,8,0,0" FontFamily="Consolas" />
+                <Border x:Name="strengthBar" Height="6" Width="0" HorizontalAlignment="Left" Margin="84,4,0,0" CornerRadius="3" Background="Red" />
+                <CheckBox x:Name="chkShow" Content="Show password" Margin="84,8,0,0" Checked="ChkShow_Changed" Unchecked="ChkShow_Changed" />
+                <TextBlock TextWrapping="Wrap" Foreground="DimGray" Margin="0,16,0,0"
+                           Text="Password is NOT a dependency property (for security it is not stored in a way that bindings could read), so it cannot be data-bound directly. Read it in code with txtUPwd.Password, react to PasswordChanged, or use an attached property helper (see dependencypropertyexs Ex06)." />
+            </StackPanel>
+        </TabItem>
+
+        <!-- 3. TextBlock -->
+        <TabItem Header="3. TextBlock">
+            <StackPanel Margin="12">
+                <!-- The tutorial's TextBlock -->
+                <TextBlock Name="tbTxt" TextWrapping="Wrap" Text="Today's lesson is: WPF TextBlock. " Foreground="Red" FontWeight="Bold"
+                           FontFamily="FangSong" FontSize="16" HorizontalAlignment="Left" />
+                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                    <Button Content="Inlines.Add(string)" Padding="6,2" Margin="0,0,6,0" Click="AddString_Click" />
+                    <Button Content="Inlines.Add(new Run)" Padding="6,2" Margin="0,0,6,0" Click="AddRun_Click" />
+                    <Button Content="Inlines.Add(new Label)" Padding="6,2" Margin="0,0,6,0" Click="AddLabel_Click" />
+                    <Button Content="Reset" Padding="6,2" Click="ResetTb_Click" />
+                </StackPanel>
+
+                <TextBlock FontWeight="Bold" Text="Inline formatting in XAML" Margin="0,18,0,6" />
+                <TextBlock TextWrapping="Wrap" FontSize="14">
+                    A TextBlock holds <Bold>Bold</Bold>, <Italic>Italic</Italic>, <Underline>Underline</Underline>,
+                    <Run Foreground="SeaGreen" FontFamily="Consolas">Run with its own font</Run>,
+                    a <Hyperlink NavigateUri="https://learn.microsoft.com/dotnet/desktop/wpf/" RequestNavigate="Hyperlink_RequestNavigate">Hyperlink</Hyperlink>,
+                    H<Run BaselineAlignment="Subscript" FontSize="10">2</Run>O, x<Run BaselineAlignment="Superscript" FontSize="10">2</Run>,
+                    <Span Background="Yellow">highlighted <Bold>span</Bold></Span>
+                    <LineBreak />and a LineBreak.
+                </TextBlock>
+
+                <TextBlock FontWeight="Bold" Text="Wrapping and trimming (width 220)" Margin="0,18,0,6" />
+                <StackPanel Orientation="Horizontal">
+                    <Border BorderBrush="Gray" BorderThickness="1" Width="220" Margin="0,0,10,0">
+                        <TextBlock Text="TextTrimming = CharacterEllipsis cuts a long line and adds ..." TextTrimming="CharacterEllipsis" />
+                    </Border>
+                    <Border BorderBrush="Gray" BorderThickness="1" Width="220" Margin="0,0,10,0">
+                        <TextBlock Text="TextTrimming = WordEllipsis cuts at a whole word and adds ..." TextTrimming="WordEllipsis" />
+                    </Border>
+                    <Border BorderBrush="Gray" BorderThickness="1" Width="220">
+                        <TextBlock Text="TextWrapping = Wrap breaks long text into several lines; LineHeight = 22 spaces them out." TextWrapping="Wrap" LineHeight="22" />
+                    </Border>
+                </StackPanel>
+                <TextBlock TextWrapping="Wrap" Foreground="DimGray" Margin="0,14,0,0"
+                           Text="TextBlock is a light, read-only text element (it is not even a Control). It is the text you see inside Labels, Buttons, templates and data templates." />
+            </StackPanel>
+        </TabItem>
+    </TabControl>
+</Window>

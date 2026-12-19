@@ -1,0 +1,121 @@
+<Window x:Class="Ex07_BindingExtras.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Ex07_BindingExtras"
+        Title="Ex07 - Binding Extras" Height="640" Width="1000"
+        WindowStartupLocation="CenterScreen">
+    <Window.DataContext>
+        <local:Person />
+    </Window.DataContext>
+    <Window.Resources>
+        <local:ScoreToBrushConverter x:Key="scoreToBrush" />
+        <local:CelsiusToFahrenheitConverter x:Key="c2f" />
+        <local:BmiConverter x:Key="bmi" />
+        <!-- A converter that ships with WPF -->
+        <BooleanToVisibilityConverter x:Key="boolToVis" />
+    </Window.Resources>
+
+    <TabControl Margin="8">
+        <!-- 1. StringFormat, TargetNullValue, FallbackValue -->
+        <TabItem Header="1. Formatting and fallbacks">
+            <StackPanel Margin="12">
+                <TextBlock FontWeight="Bold" Text="StringFormat" />
+                <TextBlock Text="{Binding Birthday, StringFormat='Birthday: {0:yyyy-MM-dd (dddd)}'}" />
+                <TextBlock Text="{Binding Salary, StringFormat='Salary: {0:N2}'}" />
+                <TextBlock Text="{Binding Salary, StringFormat=C, ConverterCulture=zh-CN}" />
+                <!-- When the format starts with {0}, escape it with {} -->
+                <TextBlock Text="{Binding Age, StringFormat={}{0} years old}" />
+                <!-- Label/ContentControl use ContentStringFormat, not StringFormat -->
+                <Label Content="{Binding Age}" ContentStringFormat="Label with ContentStringFormat: {0}" Padding="0" />
+
+                <TextBlock FontWeight="Bold" Margin="0,14,0,0" Text="TargetNullValue - shown when the source value is null" />
+                <TextBlock Text="{Binding Nickname, TargetNullValue='(no nickname)'}" />
+                <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+                    <Button Content="Nickname = &quot;Xiao Li&quot;" Padding="8,2" Margin="0,0,4,0" Click="SetNickname_Click" />
+                    <Button Content="Nickname = null" Padding="8,2" Click="ClearNickname_Click" />
+                </StackPanel>
+
+                <TextBlock FontWeight="Bold" Margin="0,14,0,0" Text="FallbackValue - shown when the binding cannot get a value at all" />
+                <TextBlock Text="{Binding PropertyThatDoesNotExist, FallbackValue='(binding failed - see Output window)'}" />
+
+                <TextBlock FontWeight="Bold" Margin="0,14,0,0" Text="Delay - push to the source only after typing pauses" />
+                <TextBox Width="300" HorizontalAlignment="Left"
+                         Text="{Binding Nickname, UpdateSourceTrigger=PropertyChanged, Delay=800}" />
+                <TextBlock Text="{Binding Nickname, StringFormat='Source updated to: {0}', TargetNullValue='Source is null'}" Foreground="DimGray" />
+            </StackPanel>
+        </TabItem>
+
+        <!-- 2. Converters -->
+        <TabItem Header="2. Converters">
+            <StackPanel Margin="12">
+                <TextBlock FontWeight="Bold" Text="IValueConverter + ConverterParameter (pass mark 60)" />
+                <Slider x:Name="sldScore" Minimum="0" Maximum="100" Value="72" Width="300" HorizontalAlignment="Left" />
+                <Border Width="300" HorizontalAlignment="Left" Padding="6"
+                        Background="{Binding Value, ElementName=sldScore, Converter={StaticResource scoreToBrush}, ConverterParameter=60}">
+                    <TextBlock Foreground="White" Text="{Binding Value, ElementName=sldScore, StringFormat='Score {0:0}'}" />
+                </Border>
+
+                <TextBlock FontWeight="Bold" Margin="0,14,0,0" Text="Two-way converter: Celsius (slider) &lt;-> Fahrenheit (TextBox)" />
+                <Slider x:Name="sldCelsius" Minimum="-20" Maximum="40" Value="25" Width="300" HorizontalAlignment="Left" />
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="{Binding Value, ElementName=sldCelsius, StringFormat='{}{0:0.#} °C  =  '}" VerticalAlignment="Center" />
+                    <TextBox Width="60" Text="{Binding Value, ElementName=sldCelsius, Converter={StaticResource c2f}, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBlock Text=" °F  (type here)" VerticalAlignment="Center" />
+                </StackPanel>
+
+                <TextBlock FontWeight="Bold" Margin="0,14,0,0" Text="Built-in BooleanToVisibilityConverter" />
+                <CheckBox x:Name="chkDetails" Content="Show details" />
+                <Border Background="#FFEFF5FF" Padding="6" Width="300" HorizontalAlignment="Left"
+                        Visibility="{Binding IsChecked, ElementName=chkDetails, Converter={StaticResource boolToVis}}">
+                    <TextBlock Text="Visible only while the box is checked." />
+                </Border>
+            </StackPanel>
+        </TabItem>
+
+        <!-- 3. MultiBinding -->
+        <TabItem Header="3. MultiBinding">
+            <StackPanel Margin="12">
+                <TextBlock Text="Height (cm)" />
+                <Slider x:Name="sldHeight" Minimum="140" Maximum="200" Value="172" Width="300" HorizontalAlignment="Left" />
+                <TextBlock Text="Weight (kg)" />
+                <Slider x:Name="sldWeight" Minimum="35" Maximum="120" Value="65" Width="300" HorizontalAlignment="Left" />
+
+                <TextBlock FontWeight="Bold" Margin="0,12,0,0" Text="MultiBinding + IMultiValueConverter" />
+                <TextBlock FontSize="18">
+                    <TextBlock.Text>
+                        <MultiBinding Converter="{StaticResource bmi}">
+                            <Binding Path="Value" ElementName="sldHeight" />
+                            <Binding Path="Value" ElementName="sldWeight" />
+                        </MultiBinding>
+                    </TextBlock.Text>
+                </TextBlock>
+
+                <TextBlock FontWeight="Bold" Margin="0,12,0,0" Text="MultiBinding + StringFormat (no converter needed)" />
+                <TextBlock>
+                    <TextBlock.Text>
+                        <MultiBinding StringFormat="{}{0:0} cm, {1:0} kg">
+                            <Binding Path="Value" ElementName="sldHeight" />
+                            <Binding Path="Value" ElementName="sldWeight" />
+                        </MultiBinding>
+                    </TextBlock.Text>
+                </TextBlock>
+            </StackPanel>
+        </TabItem>
+
+        <!-- 4. Validation basics -->
+        <TabItem Header="4. Validation basics">
+            <StackPanel Margin="12">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,8"
+                           Text="Person.Age throws for values outside 0-150. ValidatesOnExceptions=True turns that exception into a validation error: red border plus Validation.Errors. Typing letters fails the type conversion and is reported the same way." />
+                <TextBox x:Name="txtAge" Width="120" HorizontalAlignment="Left"
+                         Text="{Binding Age, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" />
+                <!-- (Validation.Errors)[0] would fail when there are no errors; this path is safe. -->
+                <TextBlock Foreground="Red" Margin="0,4,0,0"
+                           Text="{Binding (Validation.Errors)/ErrorContent, ElementName=txtAge}" />
+                <TextBlock Text="{Binding Age, StringFormat='Age stored in the object: {0}'}" Margin="0,8,0,0" />
+                <TextBlock TextWrapping="Wrap" Foreground="DimGray" Margin="0,12,0,0"
+                           Text="Validation rules, IDataErrorInfo and INotifyDataErrorInfo are covered in mvvmexs/Ex06_ConvertersValidation." />
+            </StackPanel>
+        </TabItem>
+    </TabControl>
+</Window>

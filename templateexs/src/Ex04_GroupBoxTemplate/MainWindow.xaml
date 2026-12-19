@@ -1,0 +1,157 @@
+<Window x:Class="Ex04_GroupBoxTemplate.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Ex04 - GroupBox Templates (HeaderedContentControl)" Height="560" Width="1000"
+        WindowStartupLocation="CenterScreen">
+    <Window.Resources>
+        <!--
+            1. The tutorial's gboxTemplateGray.
+            A GroupBox is a HeaderedContentControl: it has TWO things to present.
+            ContentSource="Header" makes a ContentPresenter show Header (+ HeaderTemplate)
+            instead of Content. The default ContentSource is "Content".
+        -->
+        <ControlTemplate x:Key="gboxTemplateGray" TargetType="GroupBox">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="25" />
+                    <RowDefinition />
+                </Grid.RowDefinitions>
+                <Border BorderThickness="1" BorderBrush="{TemplateBinding BorderBrush}" CornerRadius="2,2,0,0"
+                        Background="{TemplateBinding Background}">
+                    <ContentPresenter ContentSource="Header" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                </Border>
+                <Border Grid.Row="1" BorderBrush="{TemplateBinding BorderBrush}" CornerRadius="0,0,2,2"
+                        BorderThickness="1,0,1,1" Background="White">
+                    <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" />
+                </Border>
+            </Grid>
+        </ControlTemplate>
+
+        <!--
+            2. The tutorial's copy of the DEFAULT GroupBox template.
+            The "gap" in the frame behind the header is made by an OpacityMask computed by
+            BorderGapMaskConverter (a public WPF class) from the header width and the border size.
+        -->
+        <BorderGapMaskConverter x:Key="BorderGapMaskConverter" />
+        <ControlTemplate x:Key="gboxDefaultCopy" TargetType="{x:Type GroupBox}">
+            <Grid SnapsToDevicePixels="true">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="6" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="6" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="6" />
+                </Grid.RowDefinitions>
+                <Border Background="{TemplateBinding Background}" BorderBrush="Transparent" BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="4" Grid.Column="0" Grid.ColumnSpan="4" Grid.RowSpan="3" Grid.Row="1" />
+                <Border BorderBrush="White" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="4"
+                        Grid.ColumnSpan="4" Grid.RowSpan="3" Grid.Row="1">
+                    <Border.OpacityMask>
+                        <MultiBinding ConverterParameter="7" Converter="{StaticResource BorderGapMaskConverter}">
+                            <Binding ElementName="Header" Path="ActualWidth" />
+                            <Binding Path="ActualWidth" RelativeSource="{RelativeSource Mode=Self}" />
+                            <Binding Path="ActualHeight" RelativeSource="{RelativeSource Mode=Self}" />
+                        </MultiBinding>
+                    </Border.OpacityMask>
+                    <Border BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="5">
+                        <Border BorderBrush="White" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="2" Margin="3" />
+                    </Border>
+                </Border>
+                <Border x:Name="Header" Grid.Column="1" Padding="3,1,3,0" Grid.RowSpan="2" Grid.Row="0">
+                    <ContentPresenter ContentSource="Header" RecognizesAccessKey="True" />
+                </Border>
+                <ContentPresenter Grid.Column="1" Grid.ColumnSpan="2" Margin="{TemplateBinding Padding}" Grid.Row="2" />
+            </Grid>
+        </ControlTemplate>
+
+        <!-- 3. Extra: a "card" with a colored bar. Header on the left, Content on the right. -->
+        <ControlTemplate x:Key="gboxCard" TargetType="GroupBox">
+            <Border Background="White" CornerRadius="6" BorderBrush="#FFDDDDDD" BorderThickness="1">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="8" ShadowDepth="1" Opacity="0.25" />
+                </Border.Effect>
+                <DockPanel>
+                    <Border DockPanel.Dock="Left" Width="6" CornerRadius="6,0,0,6" Background="{TemplateBinding BorderBrush}" />
+                    <ContentPresenter DockPanel.Dock="Top" ContentSource="Header" Margin="12,8,12,0"
+                                      TextElement.FontWeight="Bold" TextElement.FontSize="15"
+                                      TextElement.Foreground="{TemplateBinding BorderBrush}" />
+                    <ContentPresenter Margin="12,6,12,10" />
+                </DockPanel>
+            </Border>
+        </ControlTemplate>
+    </Window.Resources>
+
+    <Grid Margin="16">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="Default GroupBox" FontWeight="Bold" Margin="0,0,0,6" />
+        <TextBlock Grid.Column="1" Text="gboxTemplateGray" FontWeight="Bold" Margin="8,0,0,6" />
+        <TextBlock Grid.Column="2" Text="Copy of the default template" FontWeight="Bold" Margin="8,0,0,6" />
+        <TextBlock Grid.Column="3" Text="Extra: card template" FontWeight="Bold" Margin="8,0,0,6" />
+
+        <GroupBox Grid.Row="1" Header="Teachers" Padding="6">
+            <StackPanel>
+                <TextBlock Text="Li Ming" />
+                <TextBlock Text="Zhang San" />
+                <TextBlock Text="Wang Wu" />
+            </StackPanel>
+        </GroupBox>
+
+        <GroupBox Grid.Row="1" Grid.Column="1" Margin="8,0,0,0" Header="Teachers" Padding="6"
+                  Template="{StaticResource gboxTemplateGray}" Background="#FFEDEDED" BorderBrush="Gray">
+            <StackPanel>
+                <TextBlock Text="Li Ming" />
+                <TextBlock Text="Zhang San" />
+                <TextBlock Text="Wang Wu" />
+            </StackPanel>
+        </GroupBox>
+
+        <GroupBox Grid.Row="1" Grid.Column="2" Margin="8,0,0,0" Padding="6" BorderBrush="SteelBlue" BorderThickness="1"
+                  Template="{StaticResource gboxDefaultCopy}">
+            <!-- Header can be any object, not only text -->
+            <GroupBox.Header>
+                <StackPanel Orientation="Horizontal">
+                    <Ellipse Width="10" Height="10" Fill="SteelBlue" Margin="0,0,4,0" />
+                    <TextBlock Text="A long header" Foreground="SteelBlue" />
+                </StackPanel>
+            </GroupBox.Header>
+            <StackPanel>
+                <TextBlock Text="Li Ming" />
+                <TextBlock Text="Zhang San" />
+                <TextBlock Text="Wang Wu" />
+            </StackPanel>
+        </GroupBox>
+
+        <StackPanel Grid.Row="1" Grid.Column="3" Margin="8,0,0,0">
+            <GroupBox Header="Students" Template="{StaticResource gboxCard}" BorderBrush="OrangeRed" Margin="0,0,0,10">
+                <TextBlock Text="42 students in 2 classes" />
+            </GroupBox>
+            <GroupBox Header="Courses" Template="{StaticResource gboxCard}" BorderBrush="SeaGreen">
+                <TextBlock Text="Math, Physics, Art" />
+            </GroupBox>
+        </StackPanel>
+
+        <TextBlock Grid.Row="2" Grid.ColumnSpan="4" TextWrapping="Wrap" Margin="0,20,0,0" VerticalAlignment="Top">
+            A GroupBox derives from <Bold>HeaderedContentControl</Bold>: it has a Header and a Content.
+            Its template therefore needs two ContentPresenters: one with <Bold>ContentSource="Header"</Bold>, one for the Content.
+            <LineBreak /><LineBreak />
+            The same pattern applies to Expander and TabItem (Header + Content), and to HeaderedItemsControl
+            such as MenuItem and TreeViewItem (Header + Items, shown by an ItemsPresenter).
+        </TextBlock>
+    </Grid>
+</Window>

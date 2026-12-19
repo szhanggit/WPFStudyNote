@@ -1,0 +1,136 @@
+<Window x:Class="Ex15_SpecialContainers.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:wfi="clr-namespace:System.Windows.Forms.Integration;assembly=WindowsFormsIntegration"
+        xmlns:wf="clr-namespace:System.Windows.Forms;assembly=System.Windows.Forms"
+        Title="Ex15 - ScrollViewer, Viewbox, WindowsFormsHost" Height="640" Width="1060"
+        WindowStartupLocation="CenterScreen">
+    <TabControl Margin="8">
+        <!-- ScrollViewer -->
+        <TabItem Header="ScrollViewer">
+            <Grid Margin="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <DockPanel Margin="0,0,8,0">
+                    <StackPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="HorizontalScrollBarVisibility: " VerticalAlignment="Center" />
+                            <ComboBox x:Name="cboH" Width="90" SelectedIndex="0" SelectionChanged="ScrollMode_Changed">
+                                <ComboBoxItem Content="Auto" />
+                                <ComboBoxItem Content="Visible" />
+                                <ComboBoxItem Content="Hidden" />
+                                <ComboBoxItem Content="Disabled" />
+                            </ComboBox>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                            <TextBlock Text="VerticalScrollBarVisibility:     " VerticalAlignment="Center" />
+                            <ComboBox x:Name="cboV" Width="90" SelectedIndex="0" SelectionChanged="ScrollMode_Changed">
+                                <ComboBoxItem Content="Auto" />
+                                <ComboBoxItem Content="Visible" />
+                                <ComboBoxItem Content="Hidden" />
+                                <ComboBoxItem Content="Disabled" />
+                            </ComboBox>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                            <Button Content="ScrollToTop" Padding="6,1" Margin="0,0,4,0" Click="ScrollTop_Click" />
+                            <Button Content="ScrollToBottom" Padding="6,1" Margin="0,0,4,0" Click="ScrollBottom_Click" />
+                            <Button Content="LineDown" Padding="6,1" Margin="0,0,4,0" Click="LineDown_Click" />
+                            <Button Content="PageDown" Padding="6,1" Click="PageDown_Click" />
+                        </StackPanel>
+                    </StackPanel>
+                    <TextBlock DockPanel.Dock="Bottom" x:Name="txtScroll" FontFamily="Consolas" FontSize="11" Margin="0,6,0,0" />
+                    <!-- The tutorial's ScrollViewer: a big panel inside a small viewport -->
+                    <ScrollViewer x:Name="sv" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
+                                  BorderBrush="Gray" BorderThickness="1" ScrollChanged="Sv_ScrollChanged">
+                        <StackPanel x:Name="spBig" Width="700" Background="#FFF7FAFF" />
+                    </ScrollViewer>
+                </DockPanel>
+
+                <DockPanel Grid.Column="1" Margin="8,0,0,0">
+                    <TextBlock DockPanel.Dock="Top" FontWeight="Bold" Text="CanContentScroll (logical vs physical scrolling)" />
+                    <CheckBox DockPanel.Dock="Top" x:Name="chkLogical" Content="CanContentScroll = True (scroll by ITEM)" IsChecked="True" Margin="0,4,0,4"
+                              Click="ChkLogical_Click" />
+                    <TextBlock DockPanel.Dock="Bottom" TextWrapping="Wrap" Foreground="DimGray" Margin="0,6,0,0"
+                               Text="True: the panel (an IScrollInfo such as StackPanel) scrolls one item at a time - items of different height jump. False: the ScrollViewer scrolls by pixels, smooth but the panel cannot virtualize." />
+                    <ScrollViewer x:Name="svLogical" CanContentScroll="True" VerticalScrollBarVisibility="Visible" BorderBrush="Gray" BorderThickness="1">
+                        <StackPanel x:Name="spItems" />
+                    </ScrollViewer>
+                </DockPanel>
+            </Grid>
+        </TabItem>
+
+        <!-- Viewbox -->
+        <TabItem Header="Viewbox">
+            <DockPanel Margin="12">
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+                    <TextBlock Text="Stretch: " VerticalAlignment="Center" />
+                    <ComboBox x:Name="cboVbStretch" Width="110" SelectedIndex="2" SelectionChanged="CboVbStretch_SelectionChanged">
+                        <ComboBoxItem Content="None" />
+                        <ComboBoxItem Content="Fill" />
+                        <ComboBoxItem Content="Uniform" />
+                        <ComboBoxItem Content="UniformToFill" />
+                    </ComboBox>
+                    <TextBlock Text="   Box width: " VerticalAlignment="Center" />
+                    <Slider x:Name="sldVb" Width="220" Minimum="80" Maximum="600" Value="320" VerticalAlignment="Center" />
+                </StackPanel>
+                <TextBlock DockPanel.Dock="Bottom" TextWrapping="Wrap" Foreground="DimGray" Margin="0,8,0,0"
+                           Text="A Viewbox scales its ONE child to fill the available space - text, shapes and controls grow together (unlike a Grid, which only gives them more room). Useful for dashboards, icons and screens that must look the same at any size." />
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Top">
+                    <Border BorderBrush="Gray" BorderThickness="1" Width="{Binding Value, ElementName=sldVb}" Height="240" Margin="0,0,16,0">
+                        <!-- The tutorial's example: a fixed-size panel inside a Viewbox -->
+                        <Viewbox x:Name="vb" Stretch="Uniform">
+                            <StackPanel Width="160" Background="#FFEFF5FF">
+                                <TextBlock Text="Login" FontSize="16" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,6" />
+                                <TextBox Text="admin" Margin="8,2" />
+                                <PasswordBox Password="secret" Margin="8,2" />
+                                <Button Content="Sign in" Margin="8,6" />
+                            </StackPanel>
+                        </Viewbox>
+                    </Border>
+                    <StackPanel>
+                        <TextBlock Text="Same panel, no Viewbox:" />
+                        <Border BorderBrush="Gray" BorderThickness="1" Width="{Binding Value, ElementName=sldVb}" Height="240" HorizontalAlignment="Left">
+                            <StackPanel Width="160" Background="#FFEFF5FF" HorizontalAlignment="Left" VerticalAlignment="Top">
+                                <TextBlock Text="Login" FontSize="16" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,6" />
+                                <TextBox Text="admin" Margin="8,2" />
+                                <PasswordBox Password="secret" Margin="8,2" />
+                                <Button Content="Sign in" Margin="8,6" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </StackPanel>
+            </DockPanel>
+        </TabItem>
+
+        <!-- WindowsFormsHost -->
+        <TabItem Header="WindowsFormsHost">
+            <StackPanel Margin="12">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,8"
+                           Text="WindowsFormsHost hosts WinForms controls inside WPF (the project needs UseWindowsForms=true). Below: controls declared in XAML via the wf: namespace, and one created in code." />
+                <TextBlock FontWeight="Bold" Text="Declared in XAML" />
+                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                    <!-- The tutorial's example: a WinForms Label hosted in XAML -->
+                    <wfi:WindowsFormsHost Width="180" Height="26" Margin="0,0,10,0">
+                        <wf:Label Text="I am a WinForms Label" />
+                    </wfi:WindowsFormsHost>
+                    <wfi:WindowsFormsHost Width="230" Height="26">
+                        <wf:MaskedTextBox x:Name="maskedPhone" Mask="000-0000-0000" />
+                    </wfi:WindowsFormsHost>
+                    <TextBlock Text="  ← MaskedTextBox (no WPF equivalent)" VerticalAlignment="Center" Foreground="DimGray" />
+                </StackPanel>
+
+                <TextBlock FontWeight="Bold" Text="Created in code" Margin="0,16,0,0" />
+                <wfi:WindowsFormsHost x:Name="hostCode" Width="420" Height="190" HorizontalAlignment="Left" Margin="0,4,0,0" />
+
+                <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                    <Button Content="Read WinForms values from WPF" Padding="8,2" Click="ReadWinForms_Click" />
+                </StackPanel>
+                <TextBlock x:Name="txtWf" FontFamily="Consolas" Margin="0,6,0,0" TextWrapping="Wrap" />
+                <TextBlock TextWrapping="Wrap" Foreground="DimGray" Margin="0,8,0,0"
+                           Text="Note (airspace): a hosted WinForms control always draws ON TOP of WPF content in its area - WPF elements cannot overlap it, and opacity / transforms do not apply to it." />
+            </StackPanel>
+        </TabItem>
+    </TabControl>
+</Window>

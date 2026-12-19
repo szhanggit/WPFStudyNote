@@ -1,0 +1,155 @@
+<Window x:Class="Ex06_RelativeSource.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Ex06_RelativeSource"
+        xmlns:collection="clr-namespace:System.Collections;assembly=mscorlib"
+        xmlns:sys="clr-namespace:System;assembly=mscorlib"
+        Title="Ex06 - RelativeSource" Height="620" Width="1000"
+        WindowStartupLocation="CenterScreen">
+    <Window.Resources>
+        <!-- The tutorial's city list, written entirely in XAML. -->
+        <collection:ArrayList x:Key="list1">
+            <sys:String>Beijing</sys:String>
+            <sys:String>Shanghai</sys:String>
+            <sys:String>Nanjing</sys:String>
+            <sys:String>Chengdu</sys:String>
+        </collection:ArrayList>
+
+        <collection:ArrayList x:Key="prices">
+            <sys:Double>10.20</sys:Double>
+            <sys:Double>10.85</sys:Double>
+            <sys:Double>10.40</sys:Double>
+            <sys:Double>10.40</sys:Double>
+            <sys:Double>11.15</sys:Double>
+        </collection:ArrayList>
+
+        <local:TrendConverter x:Key="trend" />
+    </Window.Resources>
+
+    <TabControl Margin="8">
+        <!-- 1. Self -->
+        <TabItem Header="1. Self">
+            <StackPanel Margin="12">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,8"
+                           Text="RelativeSource Self: the source is the target element itself - bind one of its properties to another." />
+                <Border Background="SteelBlue" Padding="8" HorizontalAlignment="Left">
+                    <!-- The tutorial's txt01: shows its own Name. -->
+                    <TextBlock x:Name="txt01" Text="{Binding RelativeSource={RelativeSource Mode=Self}, Path=Name}" Foreground="White" />
+                </Border>
+                <!-- A square: Height follows its own Width. -->
+                <Rectangle Width="{Binding Value, ElementName=sldWidth}" Fill="Orange" Margin="0,12,0,0" HorizontalAlignment="Left"
+                           Height="{Binding RelativeSource={RelativeSource Self}, Path=Width}" />
+                <Slider x:Name="sldWidth" Minimum="20" Maximum="150" Value="60" Width="250" HorizontalAlignment="Left" />
+                <TextBlock Text="The rectangle stays square: Height = {Binding Width, RelativeSource={RelativeSource Self}}" Foreground="DimGray" />
+                <!-- ToolTip shows the element's own text. -->
+                <TextBox Width="300" HorizontalAlignment="Left" Margin="0,12,0,0" Text="Hover me after typing"
+                         ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
+            </StackPanel>
+        </TabItem>
+
+        <!-- 2. TemplatedParent -->
+        <TabItem Header="2. TemplatedParent">
+            <StackPanel Margin="12">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,8"
+                           Text="Inside a ControlTemplate, TemplatedParent is the control the template is applied to. Each button below sets its own BorderBrush and Background; the shared template reads them." />
+                <StackPanel Orientation="Horizontal">
+                    <StackPanel.Resources>
+                        <ControlTemplate x:Key="roundTemplate" TargetType="Button">
+                            <!-- Two equivalent ways to read the templated parent's properties. -->
+                            <Border Background="{TemplateBinding Background}"
+                                    BorderBrush="{Binding RelativeSource={RelativeSource Mode=TemplatedParent}, Path=BorderBrush}"
+                                    BorderThickness="2" CornerRadius="10" Padding="12,4">
+                                <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center" />
+                            </Border>
+                        </ControlTemplate>
+                    </StackPanel.Resources>
+                    <Button Template="{StaticResource roundTemplate}" Content="Submit" BorderBrush="Red" Background="MistyRose" Margin="0,0,8,0" />
+                    <Button Template="{StaticResource roundTemplate}" Content="Save" BorderBrush="Green" Background="Honeydew" Margin="0,0,8,0" />
+                    <Button Template="{StaticResource roundTemplate}" Content="Cancel" BorderBrush="Gray" Background="WhiteSmoke" />
+                </StackPanel>
+                <TextBlock TextWrapping="Wrap" Foreground="DimGray" Margin="0,12,0,0"
+                           Text="{}{TemplateBinding X} is a short, faster form of {Binding X, RelativeSource={RelativeSource TemplatedParent}}. It is always OneWay; use the long form when you need TwoWay or a converter." />
+            </StackPanel>
+        </TabItem>
+
+        <!-- 3. FindAncestor -->
+        <TabItem Header="3. FindAncestor">
+            <Grid Margin="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="300" />
+                </Grid.ColumnDefinitions>
+                <!-- The tutorial's nested layout -->
+                <Grid x:Name="grid02" Background="Pink" Margin="10">
+                    <DockPanel x:Name="dp02" Background="LightGreen" Margin="10">
+                        <Grid x:Name="grid03" Background="LightYellow" Margin="20">
+                            <StackPanel Background="MediumPurple">
+                                <TextBlock Foreground="White" Margin="4"
+                                           Text="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type Grid}, AncestorLevel=1}, Path=Name, StringFormat='Grid, level 1: {0}'}" />
+                                <TextBlock Foreground="White" Margin="4"
+                                           Text="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type Grid}, AncestorLevel=2}, Path=Name, StringFormat='Grid, level 2: {0}'}" />
+                                <TextBlock Foreground="White" Margin="4"
+                                           Text="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type DockPanel}}, Path=Name, StringFormat='DockPanel, level 1: {0}'}" />
+                                <!-- Short form: AncestorType alone implies FindAncestor, level 1. -->
+                                <TextBlock Foreground="White" Margin="4"
+                                           Text="{Binding Title, RelativeSource={RelativeSource AncestorType=Window}, StringFormat='Window.Title: {0}'}" />
+                                <TextBlock Foreground="White" Margin="4"
+                                           Text="{Binding Background, RelativeSource={RelativeSource AncestorType=DockPanel}, StringFormat='DockPanel.Background: {0}'}" />
+                            </StackPanel>
+                        </Grid>
+                    </DockPanel>
+                </Grid>
+                <TextBlock Grid.Column="1" Margin="10,0,0,0" TextWrapping="Wrap">
+                    FindAncestor walks UP from the target and stops at the N-th element of the given type.<LineBreak /><LineBreak />
+                    AncestorLevel = 1 is the closest one (grid03), 2 is the next one outwards (grid02), and so on.<LineBreak /><LineBreak />
+                    The most common real use: inside an item template, reach the ViewModel of the window or list: <Run FontFamily="Consolas">{Binding DataContext.SomeCommand, RelativeSource={RelativeSource AncestorType=ListBox}}</Run>
+                </TextBlock>
+            </Grid>
+        </TabItem>
+
+        <!-- 4. PreviousData -->
+        <TabItem Header="4. PreviousData">
+            <Grid Margin="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock FontWeight="Bold" Text="The tutorial's example: current item + previous item" />
+                    <ListBox x:Name="lbTypes1" Height="150" ItemsSource="{StaticResource list1}" Margin="0,4,0,0">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{Binding}" Width="80" />
+                                    <TextBlock Text="{Binding RelativeSource={RelativeSource Mode=PreviousData}}" Margin="10,0" Foreground="Gray" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Margin="14,0,0,0">
+                    <TextBlock FontWeight="Bold" Text="A practical use: compare with the previous price" />
+                    <ListBox Height="150" ItemsSource="{StaticResource prices}" Margin="0,4,0,0">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{Binding StringFormat=0.00}" Width="50" />
+                                    <TextBlock>
+                                        <TextBlock.Text>
+                                            <MultiBinding Converter="{StaticResource trend}">
+                                                <Binding />
+                                                <Binding RelativeSource="{RelativeSource PreviousData}" />
+                                            </MultiBinding>
+                                        </TextBlock.Text>
+                                    </TextBlock>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </StackPanel>
+                <TextBlock Grid.ColumnSpan="2" VerticalAlignment="Bottom" TextWrapping="Wrap" Foreground="DimGray"
+                           Text="PreviousData only works inside an item template of an ItemsControl: the source is the data item shown just before the current one. The first item has no previous item." />
+            </Grid>
+        </TabItem>
+    </TabControl>
+</Window>

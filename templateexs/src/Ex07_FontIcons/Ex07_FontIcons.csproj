@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Build Action = Resource: the font is embedded in the assembly and loaded via a pack URI. -->
+    <Resource Include="Fonts\DemoIcons.ttf" />
+  </ItemGroup>
+
+</Project>

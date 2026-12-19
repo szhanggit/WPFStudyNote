@@ -1,0 +1,254 @@
+<Window x:Class="Ex03_ToggleTemplates.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Ex03 - RadioButton and CheckBox Templates" Height="600" Width="1000"
+        WindowStartupLocation="CenterScreen">
+    <Window.Resources>
+        <!-- Brushes the tutorial's templates refer to (names follow the default Windows theme). -->
+        <SolidColorBrush x:Key="RadioButton.Static.Glyph" Color="#FF148DC8" />
+        <SolidColorBrush x:Key="RadioButton.MouseOver.Background" Color="#FFF3F9FF" />
+        <SolidColorBrush x:Key="RadioButton.MouseOver.Border" Color="#FF5593FF" />
+        <SolidColorBrush x:Key="RadioButton.MouseOver.Glyph" Color="#FF0D6EA0" />
+        <SolidColorBrush x:Key="RadioButton.Disabled.Background" Color="#FFE6E6E6" />
+        <SolidColorBrush x:Key="RadioButton.Disabled.Border" Color="#FFBCBCBC" />
+        <SolidColorBrush x:Key="RadioButton.Disabled.Glyph" Color="#FF707070" />
+        <SolidColorBrush x:Key="RadioButton.Pressed.Background" Color="#FFD9ECFF" />
+        <SolidColorBrush x:Key="RadioButton.Pressed.Border" Color="#FF3C77DD" />
+        <SolidColorBrush x:Key="RadioButton.Pressed.Glyph" Color="#FF0A4F73" />
+
+        <SolidColorBrush x:Key="OptionMark.Static.Glyph" Color="#FF2171DF" />
+        <SolidColorBrush x:Key="OptionMark.MouseOver.Background" Color="#FFF3F9FF" />
+        <SolidColorBrush x:Key="OptionMark.MouseOver.Border" Color="#FF5593FF" />
+        <SolidColorBrush x:Key="OptionMark.MouseOver.Glyph" Color="#FF1856AD" />
+        <SolidColorBrush x:Key="OptionMark.Disabled.Background" Color="#FFE6E6E6" />
+        <SolidColorBrush x:Key="OptionMark.Disabled.Border" Color="#FFBCBCBC" />
+        <SolidColorBrush x:Key="OptionMark.Disabled.Glyph" Color="#FF707070" />
+        <SolidColorBrush x:Key="OptionMark.Pressed.Background" Color="#FFD9ECFF" />
+        <SolidColorBrush x:Key="OptionMark.Pressed.Border" Color="#FF3C77DD" />
+        <SolidColorBrush x:Key="OptionMark.Pressed.Glyph" Color="#FF123A73" />
+
+        <!-- The dotted focus rectangle drawn around the content when tabbing to the control. -->
+        <Style x:Key="OptionMarkFocusVisual">
+            <Setter Property="Control.Template">
+                <Setter.Value>
+                    <ControlTemplate>
+                        <Rectangle Margin="14,0,0,0" SnapsToDevicePixels="true" Stroke="Black" StrokeThickness="1" StrokeDashArray="1 2" />
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- The tutorial's RadioButton template: a round Border with an Ellipse mark + ContentPresenter. -->
+        <Style x:Key="myRadio" TargetType="RadioButton">
+            <Setter Property="Background" Value="White" />
+            <Setter Property="BorderBrush" Value="#FF707070" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="4,0,0,0" />
+            <Setter Property="Margin" Value="0,3" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type RadioButton}">
+                        <Grid x:Name="templateRoot" Background="Transparent" SnapsToDevicePixels="True">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border x:Name="radioButtonBorder" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="100" Margin="1,1,2,1"
+                                    VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
+                                <Grid x:Name="markGrid" Margin="2">
+                                    <Ellipse x:Name="optionMark" Fill="{StaticResource RadioButton.Static.Glyph}" MinWidth="8" MinHeight="8" Opacity="0" />
+                                </Grid>
+                            </Border>
+                            <ContentPresenter x:Name="contentPresenter" Grid.Column="1" Focusable="False"
+                                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" Margin="{TemplateBinding Padding}"
+                                              RecognizesAccessKey="True" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="true">
+                                <Setter Property="Background" TargetName="radioButtonBorder" Value="{StaticResource RadioButton.MouseOver.Background}" />
+                                <Setter Property="BorderBrush" TargetName="radioButtonBorder" Value="{StaticResource RadioButton.MouseOver.Border}" />
+                                <Setter Property="Fill" TargetName="optionMark" Value="{StaticResource RadioButton.MouseOver.Glyph}" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="false">
+                                <Setter Property="Background" TargetName="radioButtonBorder" Value="{StaticResource RadioButton.Disabled.Background}" />
+                                <Setter Property="BorderBrush" TargetName="radioButtonBorder" Value="{StaticResource RadioButton.Disabled.Border}" />
+                                <Setter Property="Fill" TargetName="optionMark" Value="{StaticResource RadioButton.Disabled.Glyph}" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="true">
+                                <Setter Property="Background" TargetName="radioButtonBorder" Value="{StaticResource RadioButton.Pressed.Background}" />
+                                <Setter Property="BorderBrush" TargetName="radioButtonBorder" Value="{StaticResource RadioButton.Pressed.Border}" />
+                                <Setter Property="Fill" TargetName="optionMark" Value="{StaticResource RadioButton.Pressed.Glyph}" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="true">
+                                <Setter Property="Opacity" TargetName="optionMark" Value="1" />
+                                <Setter Property="Foreground" Value="#FF148DC8" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="{x:Null}">
+                                <Setter Property="Opacity" TargetName="optionMark" Value="0.56" />
+                                <Setter Property="Foreground" Value="#FF889FA7" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- The tutorial's CheckBox template: a Path check mark and a Rectangle for the third (null) state. -->
+        <Style x:Key="myCheck" TargetType="CheckBox">
+            <Setter Property="Background" Value="White" />
+            <Setter Property="BorderBrush" Value="#FF707070" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Margin" Value="0,3" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type CheckBox}">
+                        <Grid x:Name="templateRoot" Background="Transparent" SnapsToDevicePixels="True">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border x:Name="checkBoxBorder" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}" Margin="1"
+                                    VerticalAlignment="{TemplateBinding VerticalContentAlignment}" CornerRadius="2">
+                                <Grid x:Name="markGrid">
+                                    <Path x:Name="optionMark"
+                                          Data="F1 M 9.97498,1.22334L 4.6983,9.09834L 4.52164,9.09834L 0,5.19331L 1.27664,3.52165L 4.255,6.08833L 8.33331,1.52588e-005L 9.97498,1.22334 Z "
+                                          Fill="{StaticResource OptionMark.Static.Glyph}" Margin="1" Opacity="0" Stretch="None" />
+                                    <!-- indeterminate (IsChecked = null) mark -->
+                                    <Rectangle x:Name="indeterminateMark" Fill="{StaticResource OptionMark.Static.Glyph}" Margin="2" Opacity="0" />
+                                </Grid>
+                            </Border>
+                            <ContentPresenter x:Name="contentPresenter" Grid.Column="1" Focusable="False"
+                                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" Margin="{TemplateBinding Padding}"
+                                              RecognizesAccessKey="True" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="HasContent" Value="true">
+                                <Setter Property="FocusVisualStyle" Value="{StaticResource OptionMarkFocusVisual}" />
+                                <Setter Property="Padding" Value="4,-1,0,0" />
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="true">
+                                <Setter Property="Background" TargetName="checkBoxBorder" Value="{StaticResource OptionMark.MouseOver.Background}" />
+                                <Setter Property="BorderBrush" TargetName="checkBoxBorder" Value="{StaticResource OptionMark.MouseOver.Border}" />
+                                <Setter Property="Fill" TargetName="optionMark" Value="{StaticResource OptionMark.MouseOver.Glyph}" />
+                                <Setter Property="Fill" TargetName="indeterminateMark" Value="{StaticResource OptionMark.MouseOver.Glyph}" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="false">
+                                <Setter Property="Background" TargetName="checkBoxBorder" Value="{StaticResource OptionMark.Disabled.Background}" />
+                                <Setter Property="BorderBrush" TargetName="checkBoxBorder" Value="{StaticResource OptionMark.Disabled.Border}" />
+                                <Setter Property="Fill" TargetName="optionMark" Value="{StaticResource OptionMark.Disabled.Glyph}" />
+                                <Setter Property="Fill" TargetName="indeterminateMark" Value="{StaticResource OptionMark.Disabled.Glyph}" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="true">
+                                <Setter Property="Background" TargetName="checkBoxBorder" Value="{StaticResource OptionMark.Pressed.Background}" />
+                                <Setter Property="BorderBrush" TargetName="checkBoxBorder" Value="{StaticResource OptionMark.Pressed.Border}" />
+                                <Setter Property="Fill" TargetName="optionMark" Value="{StaticResource OptionMark.Pressed.Glyph}" />
+                                <Setter Property="Fill" TargetName="indeterminateMark" Value="{StaticResource OptionMark.Pressed.Glyph}" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="true">
+                                <Setter Property="Opacity" TargetName="optionMark" Value="1" />
+                                <Setter Property="Opacity" TargetName="indeterminateMark" Value="0" />
+                                <Setter Property="Foreground" Value="#FF2171DF" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="{x:Null}">
+                                <Setter Property="Opacity" TargetName="optionMark" Value="0" />
+                                <Setter Property="Opacity" TargetName="indeterminateMark" Value="1" />
+                                <Setter Property="Foreground" Value="#FF5B5D76" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Extra: a CheckBox that looks like a switch. The knob slides with an animation. -->
+        <Style x:Key="switchCheck" TargetType="CheckBox">
+            <Setter Property="Margin" Value="0,4" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <StackPanel Orientation="Horizontal" Background="Transparent">
+                            <Border x:Name="track" Width="44" Height="24" CornerRadius="12" Background="#FFC8C8C8">
+                                <Ellipse x:Name="knob" Width="18" Height="18" Fill="White" HorizontalAlignment="Left" Margin="3,0">
+                                    <Ellipse.RenderTransform>
+                                        <TranslateTransform x:Name="knobMove" X="0" />
+                                    </Ellipse.RenderTransform>
+                                </Ellipse>
+                            </Border>
+                            <ContentPresenter Margin="8,0,0,0" VerticalAlignment="Center" RecognizesAccessKey="True" />
+                        </StackPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="track" Property="Background" Value="#FF2EAD5B" />
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="knobMove" Storyboard.TargetProperty="X" To="20" Duration="0:0:0.15" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.EnterActions>
+                                <Trigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="knobMove" Storyboard.TargetProperty="X" To="0" Duration="0:0:0.15" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.ExitActions>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.5" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="16">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <StackPanel>
+            <TextBlock FontWeight="Bold" Text="RadioButton template" Margin="0,0,0,6" />
+            <RadioButton Style="{StaticResource myRadio}" Content="_Small" GroupName="size" IsChecked="True" />
+            <RadioButton Style="{StaticResource myRadio}" Content="_Medium" GroupName="size" />
+            <RadioButton Style="{StaticResource myRadio}" Content="_Large" GroupName="size" />
+            <RadioButton Style="{StaticResource myRadio}" Content="Disabled" GroupName="size" IsEnabled="False" />
+            <TextBlock FontWeight="Bold" Text="Default, for comparison" Margin="0,16,0,6" />
+            <RadioButton Content="Small" GroupName="size2" IsChecked="True" Margin="0,3" />
+            <RadioButton Content="Medium" GroupName="size2" Margin="0,3" />
+        </StackPanel>
+
+        <StackPanel Grid.Column="1">
+            <TextBlock FontWeight="Bold" Text="CheckBox template (three states)" Margin="0,0,0,6" />
+            <CheckBox Style="{StaticResource myCheck}" Content="Checked" IsChecked="True" />
+            <CheckBox Style="{StaticResource myCheck}" Content="Unchecked" IsChecked="False" />
+            <CheckBox Style="{StaticResource myCheck}" Content="Indeterminate (IsChecked = null)" IsChecked="{x:Null}" />
+            <CheckBox Style="{StaticResource myCheck}" Content="IsThreeState - click to cycle" IsThreeState="True" />
+            <CheckBox Style="{StaticResource myCheck}" Content="Disabled" IsEnabled="False" IsChecked="True" />
+            <TextBlock TextWrapping="Wrap" Foreground="DimGray" Margin="0,10,0,0"
+                       Text="Press Tab to move focus: the FocusVisualStyle (dotted rectangle) is set by the HasContent trigger." />
+        </StackPanel>
+
+        <StackPanel Grid.Column="2">
+            <TextBlock FontWeight="Bold" Text="Extra: CheckBox as a switch" Margin="0,0,0,6" />
+            <CheckBox x:Name="swWifi" Style="{StaticResource switchCheck}" Content="Wi-Fi" IsChecked="True" />
+            <CheckBox x:Name="swBt" Style="{StaticResource switchCheck}" Content="Bluetooth" />
+            <CheckBox Style="{StaticResource switchCheck}" Content="Disabled" IsEnabled="False" />
+            <TextBlock Margin="0,10,0,0">
+                <Run Text="Wi-Fi: " /><Run Text="{Binding IsChecked, ElementName=swWifi, Mode=OneWay}" FontWeight="Bold" />
+                <Run Text="  Bluetooth: " /><Run Text="{Binding IsChecked, ElementName=swBt, Mode=OneWay}" FontWeight="Bold" />
+            </TextBlock>
+            <TextBlock TextWrapping="Wrap" Foreground="DimGray" Margin="0,10,0,0"
+                       Text="Still a CheckBox: IsChecked, Checked/Unchecked events and binding are unchanged. Trigger.EnterActions/ExitActions slide the knob." />
+        </StackPanel>
+    </Grid>
+</Window>

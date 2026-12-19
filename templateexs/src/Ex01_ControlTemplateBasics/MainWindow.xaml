@@ -1,0 +1,187 @@
+<Window x:Class="Ex01_ControlTemplateBasics.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Ex01 - Control Template Basics (Label, Button)" Height="640" Width="1040"
+        WindowStartupLocation="CenterScreen">
+    <Window.Resources>
+        <!--
+            1. The tutorial's Label template.
+            A ControlTemplate replaces the control's whole visual tree. Inside it:
+              - {TemplateBinding X} reads property X of the control the template is applied to
+                (the "templated parent"), so the template still honors Background, Padding...
+              - ContentPresenter is the placeholder where the control's Content is shown.
+        -->
+        <ControlTemplate x:Key="lblTemplate" TargetType="{x:Type Label}">
+            <Border BorderBrush="Green" BorderThickness="1" Background="{TemplateBinding Background}"
+                    Padding="{TemplateBinding Padding}" SnapsToDevicePixels="true" CornerRadius="2,2,8,8">
+                <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                  VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+            </Border>
+            <ControlTemplate.Triggers>
+                <Trigger Property="IsEnabled" Value="false">
+                    <Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" />
+                </Trigger>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Foreground" Value="Red" />
+                </Trigger>
+            </ControlTemplate.Triggers>
+        </ControlTemplate>
+
+        <!-- 2a. The tutorial's btnTemplate01: a Rectangle instead of a Border. -->
+        <ControlTemplate x:Key="btnTemplate01" TargetType="Button">
+            <Grid>
+                <Rectangle x:Name="br" Stroke="{TemplateBinding BorderBrush}" StrokeThickness="2"
+                           Fill="{TemplateBinding Background}" RadiusX="3" RadiusY="5" />
+                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Grid>
+            <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Foreground" Value="Red" />
+                    <!-- TargetName: change a named element INSIDE the template -->
+                    <Setter TargetName="br" Property="Fill" Value="Gray" />
+                </Trigger>
+            </ControlTemplate.Triggers>
+        </ControlTemplate>
+
+        <!--
+            2b. The tutorial's rounded button, put inside a Style so every property has a default.
+            Now the IsMouseOver / IsPressed triggers that change Background really work
+            (compare with resourceexs Ex06 tab 2): the template is ours, and it uses Background.
+        -->
+        <Style x:Key="roundButton" TargetType="Button">
+            <Setter Property="Background" Value="#FF2D88C2" />
+            <Setter Property="BorderBrush" Value="#FF1F6A99" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="14,6" />
+            <Setter Property="Margin" Value="0,0,8,8" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border BorderBrush="{TemplateBinding BorderBrush}" Background="{TemplateBinding Background}"
+                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="5"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              RecognizesAccessKey="True" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#FF499BCB" />
+                                <Setter Property="BorderBrush" Value="#FF2B719A" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter Property="Background" Value="#FF12506F" />
+                                <Setter Property="BorderBrush" Value="#FFE0B646" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Background" Value="#FFDFDCDC" />
+                                <Setter Property="BorderBrush" Value="Silver" />
+                                <Setter Property="Foreground" Value="Gray" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- 3. A template is free to look like anything: a round "play" button. -->
+        <ControlTemplate x:Key="circleTemplate" TargetType="Button">
+            <Grid Width="64" Height="64">
+                <Ellipse x:Name="circle" Fill="{TemplateBinding Background}" Stroke="White" StrokeThickness="3">
+                    <Ellipse.Effect>
+                        <DropShadowEffect BlurRadius="6" ShadowDepth="2" Opacity="0.4" />
+                    </Ellipse.Effect>
+                </Ellipse>
+                <Path Data="M 0,0 L 18,11 L 0,22 Z" Fill="White" HorizontalAlignment="Center"
+                      VerticalAlignment="Center" Margin="5,0,0,0" />
+            </Grid>
+            <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter TargetName="circle" Property="Opacity" Value="0.8" />
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter TargetName="circle" Property="RenderTransformOrigin" Value="0.5,0.5" />
+                    <Setter TargetName="circle" Property="RenderTransform">
+                        <Setter.Value>
+                            <ScaleTransform ScaleX="0.9" ScaleY="0.9" />
+                        </Setter.Value>
+                    </Setter>
+                </Trigger>
+            </ControlTemplate.Triggers>
+        </ControlTemplate>
+    </Window.Resources>
+
+    <TabControl Margin="8">
+        <TabItem Header="1. Label template">
+            <StackPanel Margin="12">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,10"
+                           Text="Steps: (1) create a ControlTemplate with x:Key in Resources, (2) assign it to the control's Template property. Hover the labels: the template's IsMouseOver trigger turns the text red." />
+                <Label Content="Label with lblTemplate" Template="{StaticResource lblTemplate}" Padding="10,4"
+                       Background="Honeydew" HorizontalAlignment="Left" Margin="0,0,0,8" />
+                <Label Content="Same template, other Background / Padding (TemplateBinding)" Template="{StaticResource lblTemplate}"
+                       Padding="20,10" Background="LightYellow" HorizontalAlignment="Left" Margin="0,0,0,8" />
+                <Label Content="Disabled: IsEnabled trigger" Template="{StaticResource lblTemplate}" Padding="10,4"
+                       IsEnabled="False" HorizontalAlignment="Left" Margin="0,0,0,8" />
+                <Label Content="Default Label template, for comparison" Background="Honeydew" HorizontalAlignment="Left" />
+            </StackPanel>
+        </TabItem>
+
+        <TabItem Header="2. Button templates">
+            <StackPanel Margin="12">
+                <TextBlock FontWeight="Bold" Text="btnTemplate01 (Rectangle + ContentPresenter)" />
+                <WrapPanel Margin="0,6,0,14">
+                    <Button Content="Rectangle button" Template="{StaticResource btnTemplate01}" Width="140" Height="40"
+                            Background="LightSkyBlue" BorderBrush="SteelBlue" Margin="0,0,8,0" />
+                    <Button Content="Another color" Template="{StaticResource btnTemplate01}" Width="140" Height="40"
+                            Background="Khaki" BorderBrush="Goldenrod" />
+                </WrapPanel>
+
+                <TextBlock FontWeight="Bold" Text="roundButton style (Template set by a Setter, triggers on Background work)" />
+                <WrapPanel Margin="0,6,0,0">
+                    <Button Content="_Save" Style="{StaticResource roundButton}" Click="Button_Click" />
+                    <Button Content="Bigger padding" Style="{StaticResource roundButton}" Padding="30,12" Click="Button_Click" />
+                    <Button Content="Disabled" Style="{StaticResource roundButton}" IsEnabled="False" />
+                    <Button Content="Green override" Style="{StaticResource roundButton}" Background="SeaGreen" BorderBrush="DarkGreen" Click="Button_Click" />
+                </WrapPanel>
+                <TextBlock TextWrapping="Wrap" Foreground="DimGray"
+                           Text="Note the last button: its local Background beats the style's Setter - but ALSO beats the template triggers (Setters without TargetName set the control's own property, with lower precedence than a local value). To keep hover effects with any color, have the trigger target a named element instead (as btnTemplate01 does)." />
+
+                <TextBlock FontWeight="Bold" Text="circleTemplate (the content is ignored)" Margin="0,14,0,6" />
+                <StackPanel Orientation="Horizontal">
+                    <Button Template="{StaticResource circleTemplate}" Background="Tomato" Margin="0,0,8,0" Click="Button_Click" Content="Play" />
+                    <Button Template="{StaticResource circleTemplate}" Background="MediumSeaGreen" Click="Button_Click" Content="Play" />
+                    <TextBlock x:Name="txtClicks" VerticalAlignment="Center" Margin="14,0,0,0" />
+                </StackPanel>
+                <TextBlock TextWrapping="Wrap" Foreground="DimGray" Margin="0,6,0,0"
+                           Text="Whatever it looks like, it is still a Button: Click, IsPressed, Command, keyboard focus all keep working. The template changes only the looks, not the behavior." />
+            </StackPanel>
+        </TabItem>
+
+        <TabItem Header="3. Inspect a template">
+            <DockPanel Margin="12">
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+                    <TextBlock Text="Control: " VerticalAlignment="Center" />
+                    <ComboBox x:Name="cboType" Width="160" SelectionChanged="CboType_SelectionChanged">
+                        <ComboBoxItem Content="Button" IsSelected="True" />
+                        <ComboBoxItem Content="Label" />
+                        <ComboBoxItem Content="TextBox" />
+                        <ComboBoxItem Content="CheckBox" />
+                        <ComboBoxItem Content="RadioButton" />
+                        <ComboBoxItem Content="GroupBox" />
+                        <ComboBoxItem Content="ListBox" />
+                        <ComboBoxItem Content="ListBoxItem" />
+                        <ComboBoxItem Content="ComboBox" />
+                    </ComboBox>
+                    <TextBlock Margin="12,0,0,0" VerticalAlignment="Center" Foreground="DimGray"
+                               Text="The default template of the current Windows theme, saved with XamlWriter." />
+                </StackPanel>
+                <TextBox x:Name="txtTemplate" FontFamily="Consolas" FontSize="11" IsReadOnly="True"
+                         VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" />
+            </DockPanel>
+        </TabItem>
+    </TabControl>
+</Window>

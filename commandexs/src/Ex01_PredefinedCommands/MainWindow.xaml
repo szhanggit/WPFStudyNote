@@ -1,0 +1,120 @@
+<Window x:Class="Ex01_PredefinedCommands.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Ex01 - Predefined Commands" Height="560" Width="860"
+        WindowStartupLocation="CenterScreen">
+    <DockPanel>
+        <!--
+            Menu items only set Command. They have no Header and no InputGestureText,
+            yet they show "Cut  Ctrl+X": a RoutedUICommand carries its own Text and
+            InputGestures, and MenuItem reads them.
+            No CommandTarget is set, so the command goes to the element that has
+            keyboard focus. Menu is its own focus scope, so focus stays in the TextBox.
+        -->
+        <Menu DockPanel.Dock="Top">
+            <MenuItem Header="_Edit">
+                <MenuItem Command="ApplicationCommands.Undo" />
+                <MenuItem Command="ApplicationCommands.Redo" />
+                <Separator />
+                <MenuItem Command="ApplicationCommands.Cut" />
+                <MenuItem Command="ApplicationCommands.Copy" />
+                <MenuItem Command="ApplicationCommands.Paste" />
+                <MenuItem Command="ApplicationCommands.Delete" />
+                <Separator />
+                <MenuItem Command="ApplicationCommands.SelectAll" />
+            </MenuItem>
+            <MenuItem Header="_Format">
+                <!-- EditingCommands are implemented by RichTextBox only. -->
+                <MenuItem Command="EditingCommands.ToggleBold" />
+                <MenuItem Command="EditingCommands.ToggleItalic" />
+                <MenuItem Command="EditingCommands.ToggleUnderline" />
+                <MenuItem Command="EditingCommands.IncreaseFontSize" />
+                <MenuItem Command="EditingCommands.DecreaseFontSize" />
+            </MenuItem>
+        </Menu>
+
+        <!-- ToolBar is also a focus scope, so its buttons target the focused editor too. -->
+        <ToolBar DockPanel.Dock="Top">
+            <Button Command="ApplicationCommands.Cut" Content="Cut" />
+            <Button Command="ApplicationCommands.Copy" Content="Copy" />
+            <Button Command="ApplicationCommands.Paste" Content="Paste" />
+            <Separator />
+            <Button Command="EditingCommands.ToggleBold" Content="B" FontWeight="Bold" />
+            <Button Command="EditingCommands.ToggleItalic" Content="I" FontStyle="Italic" />
+        </ToolBar>
+
+        <TabControl Margin="6">
+            <TabItem Header="1. Commands on editors">
+                <Grid Margin="10">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,8"
+                               Text="Click in an editor, select some text, then use the menu or toolbar. Buttons turn on and off by themselves: TextBox and RichTextBox already contain the CommandBindings that answer CanExecute and Executed. We wrote no event handlers." />
+
+                    <TextBox Grid.Row="1" x:Name="txtFirst" Margin="0,4"
+                             Text="First TextBox: select me and press Cut or Copy." />
+                    <TextBox Grid.Row="2" x:Name="txtSecond" Margin="0,4"
+                             Text="Second TextBox: the buttons below always target me." />
+
+                    <!--
+                        These buttons are NOT inside a focus scope. Clicking them moves focus
+                        to the button, which has no CommandBinding for Copy, so we set
+                        CommandTarget to say which element should run the command.
+                    -->
+                    <StackPanel Grid.Row="3" Orientation="Horizontal" Margin="0,4">
+                        <Button Content="Select all in second box" Padding="8,2" Margin="0,0,6,0"
+                                Command="ApplicationCommands.SelectAll"
+                                CommandTarget="{Binding ElementName=txtSecond}" />
+                        <Button Content="Copy from second box" Padding="8,2" Margin="0,0,6,0"
+                                Command="ApplicationCommands.Copy"
+                                CommandTarget="{Binding ElementName=txtSecond}" />
+                        <Button Content="Paste into second box" Padding="8,2"
+                                Command="ApplicationCommands.Paste"
+                                CommandTarget="{Binding ElementName=txtSecond}" />
+                    </StackPanel>
+
+                    <GroupBox Grid.Row="4" Header="RichTextBox (try the Format menu, Ctrl+B, Ctrl+I, Ctrl+U)" Margin="0,8,0,0">
+                        <RichTextBox x:Name="rtb">
+                            <FlowDocument>
+                                <Paragraph>Select some words here and toggle bold, italic or underline.</Paragraph>
+                                <Paragraph>The Format menu items are disabled while a plain TextBox has focus, because TextBox does not handle EditingCommands.ToggleBold.</Paragraph>
+                            </FlowDocument>
+                        </RichTextBox>
+                    </GroupBox>
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="2. Command catalog">
+                <DockPanel Margin="10">
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,6">
+                        <TextBlock Text="Library class: " VerticalAlignment="Center" />
+                        <ComboBox x:Name="cboLibrary" Width="220" SelectionChanged="CboLibrary_SelectionChanged">
+                            <ComboBoxItem Content="ApplicationCommands" IsSelected="True" />
+                            <ComboBoxItem Content="NavigationCommands" />
+                            <ComboBoxItem Content="ComponentCommands" />
+                            <ComboBoxItem Content="MediaCommands" />
+                            <ComboBoxItem Content="EditingCommands" />
+                        </ComboBox>
+                        <TextBlock x:Name="txtCount" Margin="10,0,0,0" VerticalAlignment="Center" Foreground="Gray" />
+                    </StackPanel>
+                    <!-- Filled in code by reflection over the static command properties. -->
+                    <ListView x:Name="lvCommands">
+                        <ListView.View>
+                            <GridView>
+                                <GridViewColumn Header="Property" Width="220" DisplayMemberBinding="{Binding Name}" />
+                                <GridViewColumn Header="Text" Width="200" DisplayMemberBinding="{Binding Text}" />
+                                <GridViewColumn Header="Input gestures" Width="300" DisplayMemberBinding="{Binding Gestures}" />
+                            </GridView>
+                        </ListView.View>
+                    </ListView>
+                </DockPanel>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</Window>

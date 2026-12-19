@@ -1,0 +1,10 @@
+<!-- Dark theme: same keys as Light.xaml. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <SolidColorBrush x:Key="WindowBackground" Color="#FF1E1E1E" />
+    <SolidColorBrush x:Key="PanelBackground" Color="#FF2D2D30" />
+    <SolidColorBrush x:Key="TextForeground" Color="#FFF0F0F0" />
+    <SolidColorBrush x:Key="SubtleForeground" Color="#FFA0A0A0" />
+    <SolidColorBrush x:Key="AccentBrush" Color="#FFFFB900" />
+    <SolidColorBrush x:Key="PanelBorder" Color="#FF3F3F46" />
+</ResourceDictionary>

@@ -1,0 +1,59 @@
+<Window x:Class="Ex05_Dispatcher.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Ex05 - Dispatcher: Updating the UI from Other Threads" Height="640" Width="1040"
+        WindowStartupLocation="CenterScreen">
+    <Grid Margin="14">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <StackPanel Margin="0,0,12,0">
+            <!-- Clock driven by a DispatcherTimer: it stops while the UI thread is blocked -->
+            <DockPanel>
+                <TextBlock Text="UI thread alive? " VerticalAlignment="Center" />
+                <TextBlock x:Name="txtClock" FontFamily="Consolas" FontSize="16" FontWeight="Bold" Foreground="SeaGreen" />
+            </DockPanel>
+            <TextBlock Foreground="DimGray" TextWrapping="Wrap" Margin="0,2,0,12"
+                       Text="This clock is updated by a DispatcherTimer on the UI thread. If the UI thread is busy, the clock freezes." />
+
+            <ProgressBar x:Name="pbar1" Height="22" Maximum="100" />
+            <TextBlock x:Name="txtProgress" Margin="0,4,0,10" FontFamily="Consolas" />
+
+            <TextBlock FontWeight="Bold" Text="1. Work on the UI thread (wrong)" />
+            <Button Content="Loop with Thread.Sleep on the UI thread (3 s)" HorizontalAlignment="Left" Padding="8,2" Margin="0,4,0,10" Click="BlockUi_Click" />
+
+            <TextBlock FontWeight="Bold" Text="2. Touch the UI from a worker thread (wrong)" />
+            <Button Content="Task.Run(() => pbar1.Value = 50)" HorizontalAlignment="Left" Padding="8,2" Margin="0,4,0,10" Click="WrongThread_Click" />
+
+            <TextBlock FontWeight="Bold" Text="3. The tutorial's way: Task.Run + Dispatcher.Invoke" />
+            <StackPanel Orientation="Horizontal" Margin="0,4,0,10">
+                <Button x:Name="btnInvoke" Content="Start" Padding="8,2" Click="Invoke_Click" />
+                <Button Content="Cancel" Padding="8,2" Margin="6,0,0,0" Click="Cancel_Click" />
+            </StackPanel>
+
+            <TextBlock FontWeight="Bold" Text="4. Modern way: async / await + IProgress&lt;T&gt;" />
+            <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                <Button x:Name="btnAsync" Content="Start" Padding="8,2" Click="Async_Click" />
+                <Button Content="Cancel" Padding="8,2" Margin="6,0,0,0" Click="Cancel_Click" />
+            </StackPanel>
+        </StackPanel>
+
+        <DockPanel Grid.Column="1" Margin="12,0,0,0">
+            <StackPanel DockPanel.Dock="Top">
+                <TextBlock FontWeight="Bold" Text="5. Invoke (synchronous) vs BeginInvoke / InvokeAsync (asynchronous)" />
+                <Button Content="Run from a worker thread and log the order" HorizontalAlignment="Left" Padding="8,2" Margin="0,4,0,6" Click="Order_Click" />
+                <Button Content="Show thread ids and CheckAccess()" HorizontalAlignment="Left" Padding="8,2" Margin="0,0,0,6" Click="ThreadInfo_Click" />
+                <Button Content="Clear log" HorizontalAlignment="Left" Padding="8,2" Margin="0,0,0,6" Click="ClearLog_Click" />
+            </StackPanel>
+            <TextBlock DockPanel.Dock="Bottom" TextWrapping="Wrap" Foreground="DimGray" Margin="0,8,0,0">
+                Every WPF element derives from <Bold>DispatcherObject</Bold> and belongs to the thread that created it (the UI thread).
+                Only that thread may touch it. <Bold>Dispatcher</Bold> manages that thread's queue of work items:
+                <Bold>Invoke</Bold> puts a delegate on the queue and <Italic>waits</Italic> for it; <Bold>BeginInvoke</Bold> / <Bold>InvokeAsync</Bold>
+                queue it and return at once.
+            </TextBlock>
+            <ListBox x:Name="lstLog" FontFamily="Consolas" FontSize="11" />
+        </DockPanel>
+    </Grid>
+</Window>

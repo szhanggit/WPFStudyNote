@@ -1,0 +1,238 @@
+<Window x:Class="Ex07_LayoutPanels.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Ex07_LayoutPanels"
+        Title="Ex07 - Layout Panels" Height="660" Width="1060"
+        WindowStartupLocation="CenterScreen">
+    <TabControl Margin="8">
+        <!-- StackPanel -->
+        <TabItem Header="StackPanel">
+            <Grid Margin="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="200" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="260" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock FontWeight="Bold" Text="Vertical + HorizontalAlignment" />
+                    <Border BorderBrush="Gray" BorderThickness="1" Margin="0,4,0,0">
+                        <StackPanel Orientation="Vertical">
+                            <Button Content="Left" Margin="10,3" HorizontalAlignment="Left" />
+                            <Button Content="Right" Margin="10,3" HorizontalAlignment="Right" />
+                            <Button Content="Center" Margin="10,3" HorizontalAlignment="Center" />
+                            <Button Content="Stretch (default)" Margin="10,3" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Margin="12,0">
+                    <TextBlock FontWeight="Bold" Text="Horizontal + FlowDirection" />
+                    <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                        <RadioButton x:Name="rbLtr" Content="LeftToRight" IsChecked="True" Margin="0,0,10,0" />
+                        <RadioButton Content="RightToLeft" />
+                    </StackPanel>
+                    <Border BorderBrush="Gray" BorderThickness="1" Margin="0,4,0,0">
+                        <StackPanel x:Name="spFlow" Orientation="Horizontal" Height="40">
+                            <StackPanel.Style>
+                                <Style TargetType="StackPanel">
+                                    <Setter Property="FlowDirection" Value="RightToLeft" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsChecked, ElementName=rbLtr}" Value="True">
+                                            <Setter Property="FlowDirection" Value="LeftToRight" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </StackPanel.Style>
+                            <Button Content="Button1" Margin="6,3" />
+                            <Button Content="Button2" Margin="6,3" VerticalAlignment="Top" />
+                            <Button Content="Button3" Margin="6,3" VerticalAlignment="Bottom" />
+                            <Button Content="Button4" Margin="6,3" />
+                            <Button Content="Button5" Margin="6,3" />
+                            <Button Content="Button6" Margin="6,3" />
+                            <Button Content="Button7" Margin="6,3" />
+                        </StackPanel>
+                    </Border>
+                    <TextBlock TextWrapping="Wrap" Foreground="DimGray" Margin="0,6,0,0"
+                               Text="Children that do not fit are cut off - a StackPanel never wraps. Make the window narrower to see Button7 disappear. Horizontal stack: children can use VerticalAlignment; vertical stack: HorizontalAlignment." />
+                </StackPanel>
+                <StackPanel Grid.Column="2">
+                    <TextBlock FontWeight="Bold" Text="Nested StackPanels" />
+                    <Border BorderBrush="Gray" BorderThickness="1" Margin="0,4,0,0" Padding="4">
+                        <StackPanel>
+                            <StackPanel Background="#FFEFF5FF">
+                                <Button Content="Button1" Margin="10,3" />
+                                <Button Content="Button2" Margin="10,3" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Background="#FFFFF2E6" Margin="0,6">
+                                <Button Content="Button3" Margin="6,3" />
+                                <Button Content="Button4" Margin="6,3" />
+                                <Button Content="Button5" Margin="6,3" />
+                            </StackPanel>
+                            <StackPanel Background="#FFEFFFF2">
+                                <Button Content="Button6" Margin="10,3" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </TabItem>
+
+        <!-- WrapPanel -->
+        <TabItem Header="WrapPanel">
+            <DockPanel Margin="12">
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+                    <TextBlock Text="Orientation: " VerticalAlignment="Center" />
+                    <ComboBox x:Name="cboWrap" Width="110" SelectedIndex="0" SelectionChanged="CboWrap_SelectionChanged">
+                        <ComboBoxItem Content="Vertical" />
+                        <ComboBoxItem Content="Horizontal" />
+                    </ComboBox>
+                    <TextBlock Text="   ItemWidth: " VerticalAlignment="Center" />
+                    <Slider x:Name="sldItemWidth" Width="150" Minimum="60" Maximum="160" Value="90" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding Value, ElementName=sldItemWidth, StringFormat={}{0:0}}" Width="30" VerticalAlignment="Center" />
+                    <Button Content="Add a seat" Padding="6,2" Margin="12,0,0,0" Click="AddSeat_Click" />
+                </StackPanel>
+                <TextBlock DockPanel.Dock="Bottom" Foreground="DimGray" TextWrapping="Wrap" Margin="0,8,0,0"
+                           Text="The tutorial's example: 20 seat CheckBoxes added in code (wp01.Children.Add). When a column (or row) is full, the next item starts a new one. Resize the window." />
+                <Border BorderBrush="Red" BorderThickness="2" CornerRadius="3">
+                    <WrapPanel Name="wp01" Orientation="Vertical" ItemHeight="30" ItemWidth="{Binding Value, ElementName=sldItemWidth}" />
+                </Border>
+            </DockPanel>
+        </TabItem>
+
+        <!-- DockPanel -->
+        <TabItem Header="DockPanel">
+            <DockPanel Margin="12">
+                <CheckBox x:Name="chkLastFill" DockPanel.Dock="Top" Content="LastChildFill" IsChecked="True" Margin="0,0,0,8" />
+                <TextBlock DockPanel.Dock="Bottom" Foreground="DimGray" TextWrapping="Wrap" Margin="0,8,0,0"
+                           Text="Children dock in the order they are declared: Top (gray), Bottom (rose), Left (blue), Right (light gray), Top again (peach) - each takes its edge from the space LEFT OVER. The last child (blue) fills the rest unless LastChildFill is False." />
+                <!-- The tutorial's layout -->
+                <DockPanel LastChildFill="{Binding IsChecked, ElementName=chkLastFill}">
+                    <Grid DockPanel.Dock="Top" Background="Gray" Height="50">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom">
+                            <Label Content="label1" Margin="5" />
+                            <Label Content="label2" Margin="5" />
+                            <Label Content="label3" Margin="5" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom" HorizontalAlignment="Right" FlowDirection="RightToLeft">
+                            <Label Content="label1" Margin="5" />
+                            <Label Content="label2" Margin="5" />
+                        </StackPanel>
+                    </Grid>
+                    <Grid DockPanel.Dock="Bottom" Background="RosyBrown" Height="30" />
+                    <Grid DockPanel.Dock="Left" Background="LightBlue" Width="100">
+                        <StackPanel>
+                            <Button Content="btn1" Margin="5,3" />
+                            <Button Content="btn2" Margin="5,3" />
+                            <Button Content="btn3" Margin="5,3" />
+                        </StackPanel>
+                    </Grid>
+                    <Grid DockPanel.Dock="Right" Background="LightGray" Width="100" />
+                    <Grid DockPanel.Dock="Top" Background="PeachPuff" Height="56" />
+                    <Grid Background="Blue" MinWidth="80" />
+                </DockPanel>
+            </DockPanel>
+        </TabItem>
+
+        <!-- Canvas -->
+        <TabItem Header="Canvas">
+            <DockPanel Margin="12">
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+                    <CheckBox x:Name="chkClip" Content="ClipToBounds" IsChecked="True" Margin="0,0,16,0" />
+                    <CheckBox x:Name="chkZ" Content="label4: Panel.ZIndex = 2" IsChecked="True" />
+                </StackPanel>
+                <TextBlock DockPanel.Dock="Bottom" Foreground="DimGray" TextWrapping="Wrap" Margin="0,8,0,0"
+                           Text="Children are placed with the attached properties Canvas.Left/Top/Right/Bottom (Left and Top win when both pairs are set). label6 has Bottom=-10, so it sticks out: ClipToBounds hides the overflow. Later children are drawn on top, unless Panel.ZIndex says otherwise. Drag the blue square." />
+                <Border BorderBrush="Gray" BorderThickness="1">
+                    <!-- The tutorial's labels -->
+                    <Canvas x:Name="canvas" ClipToBounds="{Binding IsChecked, ElementName=chkClip}" Margin="0,30" Background="#FFFAFAFA">
+                        <Label Canvas.Right="20" Canvas.Bottom="20" Canvas.Left="20" Canvas.Top="10" BorderThickness="1" BorderBrush="Green" Content="label1 (Left/Top win)" />
+                        <Label Canvas.Right="20" Canvas.Top="10" BorderThickness="1" BorderBrush="Green" Content="label2" />
+                        <Label Canvas.Left="20" Canvas.Bottom="10" BorderThickness="1" BorderBrush="Green" Content="label3" />
+                        <Label Canvas.Right="20" Canvas.Bottom="10" BorderThickness="1" BorderBrush="Green" Content="label4" Background="Green"
+                               Panel.ZIndex="{Binding IsChecked, ElementName=chkZ, Converter={x:Static local:BoolToZIndex.Instance}}" />
+                        <Label Canvas.Right="30" Canvas.Bottom="10" BorderThickness="1" BorderBrush="Green" Content="label5" Background="LightBlue" />
+                        <Label Canvas.Left="60" Canvas.Bottom="-10" BorderThickness="1" BorderBrush="Green" Content="label6" Background="Yellow" />
+                        <Rectangle x:Name="dragRect" Canvas.Left="200" Canvas.Top="80" Width="60" Height="60" Fill="SteelBlue" Cursor="SizeAll"
+                                   MouseLeftButtonDown="DragRect_MouseDown" MouseMove="DragRect_MouseMove" MouseLeftButtonUp="DragRect_MouseUp" />
+                        <TextBlock x:Name="txtPos" Canvas.Left="270" Canvas.Top="100" FontFamily="Consolas" />
+                    </Canvas>
+                </Border>
+            </DockPanel>
+        </TabItem>
+
+        <!-- Grid -->
+        <TabItem Header="Grid">
+            <DockPanel Margin="12">
+                <CheckBox x:Name="chkLines" DockPanel.Dock="Top" Content="ShowGridLines" IsChecked="True" Margin="0,0,0,8" />
+                <TextBlock DockPanel.Dock="Bottom" Foreground="DimGray" TextWrapping="Wrap" Margin="0,8,0,0"
+                           Text="Rows: 30 (absolute) / 3* / 1* (proportional). Columns: 150 / Auto (as wide as its content) / * (the rest). Grid.Row and Grid.Column start at 0; RowSpan / ColumnSpan merge cells. The GridSplitter in column 1 lets you resize columns 0 and 2." />
+                <!-- The tutorial's grid -->
+                <Grid ShowGridLines="{Binding IsChecked, ElementName=chkLines}">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="30" />
+                        <RowDefinition Height="3*" />
+                        <RowDefinition Height="1*" />
+                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="150" MinWidth="60" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Row 0 (30 px), spans 3 columns" Grid.ColumnSpan="3" VerticalAlignment="Center" Margin="6,0" />
+                    <Button Content="Button" Grid.Row="2" Grid.Column="0" Margin="10" />
+                    <!-- A GridSplitter must be a DIRECT child of the Grid it resizes -->
+                    <GridSplitter Grid.Row="1" Grid.Column="1" Grid.RowSpan="2" Width="5" HorizontalAlignment="Left" Background="DarkGray"
+                                  ResizeBehavior="PreviousAndNext" ResizeDirection="Columns" />
+                    <WrapPanel Grid.Row="1" Grid.Column="1" Margin="5,0,0,0" Orientation="Horizontal" Width="200" ItemHeight="30" ItemWidth="50">
+                            <Button Content="btn" /><Button Content="btn" /><Button Content="btn" />
+                            <Button Content="btn" /><Button Content="btn" /><Button Content="btn" />
+                            <Button Content="btn" /><Button Content="btn" /><Button Content="btn" />
+                    </WrapPanel>
+                    <Grid Grid.Row="1" Grid.Column="2" Background="LightGray">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition />
+                            <ColumnDefinition />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition />
+                            <RowDefinition />
+                            <RowDefinition />
+                        </Grid.RowDefinitions>
+                        <Button Content="btn1" Grid.Column="0" Grid.Row="0" />
+                        <Button Content="btn2" Grid.Column="1" Grid.Row="0" />
+                        <StackPanel Orientation="Horizontal" Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Background="LightBlue">
+                            <Label Content="label" /><Label Content="label" /><Label Content="label" />
+                        </StackPanel>
+                    </Grid>
+                    <Grid Grid.Row="2" Grid.Column="2" Background="LightGray">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition />
+                            <ColumnDefinition Width="2*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition />
+                            <RowDefinition />
+                        </Grid.RowDefinitions>
+                        <Label Content="User name:" Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" />
+                        <TextBox Text="admin" Grid.Row="0" Grid.Column="1" VerticalAlignment="Center" Margin="0,0,6,0" />
+                        <Label Content="Password:" Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" />
+                        <PasswordBox Password="123456" Grid.Row="1" Grid.Column="1" VerticalAlignment="Center" Margin="0,0,6,0" />
+                    </Grid>
+                </Grid>
+            </DockPanel>
+        </TabItem>
+
+        <!-- UniformGrid (extra) -->
+        <TabItem Header="UniformGrid (extra)">
+            <DockPanel Margin="12">
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+                    <TextBlock Text="Columns: " VerticalAlignment="Center" />
+                    <Slider x:Name="sldCols" Width="160" Minimum="1" Maximum="8" Value="4" IsSnapToTickEnabled="True" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding Value, ElementName=sldCols}" Width="20" VerticalAlignment="Center" />
+                </StackPanel>
+                <TextBlock DockPanel.Dock="Bottom" Foreground="DimGray" Margin="0,8,0,0"
+                           Text="UniformGrid: every cell has the same size; children fill the cells in order. Handy for keypads, calendars, galleries." />
+                <UniformGrid x:Name="ugKeys" Columns="{Binding Value, ElementName=sldCols}" />
+            </DockPanel>
+        </TabItem>
+    </TabControl>
+</Window>

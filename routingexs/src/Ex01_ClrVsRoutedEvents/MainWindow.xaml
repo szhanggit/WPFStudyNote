@@ -1,0 +1,59 @@
+<Window x:Class="Ex01_ClrVsRoutedEvents.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Ex01_ClrVsRoutedEvents"
+        x:Name="windowMain"
+        Title="Ex01 - CLR Events vs Routed Events" Height="560" Width="960"
+        WindowStartupLocation="CenterScreen"
+        ButtonBase.Click="AnyElement_Click">
+    <!--
+        ButtonBase.Click="..." on the Window, Grid, Border and StackPanel:
+        "attached event" syntax. None of these elements is a button, but they can still
+        listen to a button's Click because Click is a ROUTED event that bubbles up to them.
+    -->
+    <Grid Margin="10">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="430" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <Grid x:Name="gridOuter" Background="LightCoral" ButtonBase.Click="AnyElement_Click">
+            <Border x:Name="borderMiddle" Margin="20" Background="Orange" ButtonBase.Click="AnyElement_Click">
+                <StackPanel x:Name="panelInner" Margin="20" Background="LightYellow" ButtonBase.Click="AnyElement_Click">
+                    <TextBlock Margin="10" TextWrapping="Wrap"
+                               Text="Window > gridOuter (red) > borderMiddle (orange) > panelInner (yellow) > buttons" />
+
+                    <!-- 1) Routed event: handlers on every ancestor run too. -->
+                    <!--
+                        PreviewMouseUp is logged too: click the blue dot, the text, and the
+                        button's edge. OriginalSource is the exact element hit (it may be a part
+                        of the button's template); Source is adjusted to the logical-tree element.
+                    -->
+                    <Button x:Name="btnRouted" Margin="10" Padding="6" Click="AnyElement_Click"
+                            PreviewMouseUp="Button_PreviewMouseUp">
+                        <!-- Content made of several elements: see OriginalSource in the log. -->
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse x:Name="dot" Width="14" Height="14" Fill="SteelBlue" Margin="0,0,6,0" />
+                            <TextBlock x:Name="lbl" Text="Routed event (Click)" />
+                        </StackPanel>
+                    </Button>
+
+                    <!-- 2) CLR event: only the handler on the button itself runs. -->
+                    <local:PlainEventButton x:Name="btnPlain" Margin="10" Padding="6"
+                                            Content="CLR event (PlainClick)"
+                                            PlainClick="BtnPlain_PlainClick" />
+                    <TextBlock Margin="10,0,10,10" TextWrapping="Wrap" Foreground="DimGray"
+                               Text="The second button raises BOTH events: its CLR event PlainClick reaches only its own handler, while its routed Click still bubbles to every container." />
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <DockPanel Grid.Column="1" Margin="10,0,0,0">
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,4">
+                <Button DockPanel.Dock="Right" Content="Clear" Padding="8,0" Click="ClearLog_Click" />
+                <TextBlock Text="Log: handler owner (sender) | e.Source | e.OriginalSource" VerticalAlignment="Center" />
+            </DockPanel>
+            <ListBox x:Name="lstLog" FontFamily="Consolas" FontSize="12" />
+        </DockPanel>
+    </Grid>
+</Window>

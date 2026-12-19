@@ -1,0 +1,76 @@
+<Window x:Class="Ex02_ICommandBasics.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Ex02 - ICommand and ICommandSource" Height="560" Width="880"
+        WindowStartupLocation="CenterScreen">
+
+    <!-- KeyBinding is a command source too (it implements ICommandSource). -->
+    <Window.InputBindings>
+        <KeyBinding Gesture="Ctrl+L" Command="{Binding Limited}" CommandParameter="KeyBinding Ctrl+L" />
+    </Window.InputBindings>
+
+    <Grid Margin="10">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <StackPanel Margin="0,0,10,0">
+            <GroupBox Header="1. Command + CommandParameter (GreetCommand)" Padding="8">
+                <StackPanel>
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,6"
+                               Text="The button passes the TextBox text as CommandParameter. Clear the text and the button disables itself: WPF calls CanExecute(parameter) again whenever CommandManager suggests a requery, which happens after keyboard and mouse input." />
+                    <TextBox x:Name="txtName" Text="Leah" />
+                    <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                        <!-- ICommandSource.Command and ICommandSource.CommandParameter -->
+                        <Button Content="Greet" Width="90"
+                                Command="{Binding Greet}"
+                                CommandParameter="{Binding Text, ElementName=txtName}" />
+                        <TextBlock VerticalAlignment="Center" Margin="12,0,0,0">
+                            <!-- Hyperlink is also a command source -->
+                            <Hyperlink Command="{Binding Greet}"
+                                       CommandParameter="{Binding Text, ElementName=txtName}">Greet (Hyperlink)</Hyperlink>
+                        </TextBlock>
+                    </StackPanel>
+                </StackPanel>
+            </GroupBox>
+
+            <GroupBox Header="2. One command, many sources (LimitedCommand)" Padding="8" Margin="0,10,0,0">
+                <StackPanel>
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,6"
+                               Text="A Button, a MenuItem, a ToggleButton and the Ctrl+L key all share one command that may run 5 times. When it is used up, every source disables at the same moment because each listens to CanExecuteChanged." />
+                    <Menu Margin="0,0,0,6">
+                        <MenuItem Header="_Menu">
+                            <MenuItem Header="Run limited command" InputGestureText="Ctrl+L"
+                                      Command="{Binding Limited}" CommandParameter="MenuItem" />
+                        </MenuItem>
+                    </Menu>
+                    <WrapPanel>
+                        <Button Content="Run (Button)" Padding="8,2" Margin="0,0,6,6"
+                                Command="{Binding Limited}" CommandParameter="Button" />
+                        <ToggleButton Content="Run (ToggleButton)" Padding="8,2" Margin="0,0,6,6"
+                                      Command="{Binding Limited}" CommandParameter="ToggleButton" />
+                        <!-- A normal Click handler: Reset is UI glue, not a command, to keep the demo small. -->
+                        <Button Content="Reset to 5" Padding="8,2" Margin="0,0,6,6" Click="Reset_Click" />
+                    </WrapPanel>
+                </StackPanel>
+            </GroupBox>
+
+            <GroupBox Header="ICommandSource members" Padding="8" Margin="0,10,0,0">
+                <TextBlock TextWrapping="Wrap">
+                    <Run FontWeight="Bold">Command</Run> - the ICommand to run.<LineBreak />
+                    <Run FontWeight="Bold">CommandParameter</Run> - passed to CanExecute and Execute.<LineBreak />
+                    <Run FontWeight="Bold">CommandTarget</Run> - only used by RoutedCommand (see Ex01 and Ex04); ignored by plain ICommand objects like these.
+                </TextBlock>
+            </GroupBox>
+        </StackPanel>
+
+        <DockPanel Grid.Column="1">
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,4">
+                <Button DockPanel.Dock="Right" Content="Clear log" Padding="8,0" Click="ClearLog_Click" />
+                <TextBlock Text="Log (newest first) - watch how often CanExecute is called" VerticalAlignment="Center" />
+            </DockPanel>
+            <ListBox ItemsSource="{Binding Log}" FontFamily="Consolas" FontSize="12" />
+        </DockPanel>
+    </Grid>
+</Window>

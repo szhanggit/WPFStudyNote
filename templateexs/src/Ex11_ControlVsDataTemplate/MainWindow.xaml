@@ -1,0 +1,93 @@
+<Window x:Class="Ex11_ControlVsDataTemplate.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Ex11 - Control Templates vs Data Templates" Height="640" Width="1080"
+        WindowStartupLocation="CenterScreen">
+    <Window.Resources>
+        <!-- Layer 1: the ListBox's own CONTROL template (red dashed frame) -->
+        <ControlTemplate x:Key="listChrome" TargetType="ListBox">
+            <Border BorderBrush="Red" BorderThickness="2" CornerRadius="6" Padding="6" Background="#FFFFF5F5">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="ListBox ControlTemplate" Foreground="Red" FontSize="10" Margin="0,0,0,4" />
+                    <ScrollViewer>
+                        <ItemsPresenter />
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
+        </ControlTemplate>
+
+        <!-- Layer 2: each ListBoxItem's CONTROL template (blue frame), set via ItemContainerStyle -->
+        <Style x:Key="containerStyle" TargetType="ListBoxItem">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="bd" BorderBrush="RoyalBlue" BorderThickness="2" CornerRadius="4" Margin="0,2" Padding="4" Background="#FFF2F6FF">
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Top" Text="ListBoxItem ControlTemplate" Foreground="RoyalBlue" FontSize="10" />
+                                <!-- The ContentPresenter's ContentTemplate is the ListBox's ItemTemplate: data template inside control template -->
+                                <ContentPresenter />
+                            </DockPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="#FFC9DAFF" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Used by layer 4 (must be defined before it is referenced with StaticResource) -->
+        <ControlTemplate x:Key="pillButton" TargetType="Button">
+            <Border Background="Orange" CornerRadius="9" Padding="8,1">
+                <ContentPresenter />
+            </Border>
+        </ControlTemplate>
+
+        <!-- Layer 3: the DATA template (green frame) - how one Course object looks -->
+        <DataTemplate x:Key="courseTemplate">
+            <Border BorderBrush="SeaGreen" BorderThickness="2" CornerRadius="4" Padding="4" Margin="0,2,0,0" Background="#FFF2FFF5">
+                <StackPanel>
+                    <TextBlock Text="DataTemplate" Foreground="SeaGreen" FontSize="10" />
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{Binding Title}" FontWeight="Bold" Width="110" />
+                        <TextBlock Text="{Binding Teacher}" Width="90" />
+                        <!-- Layer 4: a control INSIDE the data template, with its own control template -->
+                        <Button Content="{Binding Credits}" ContentStringFormat="{}{0} credits" Template="{StaticResource pillButton}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+
+    </Window.Resources>
+
+    <Grid Margin="14">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="420" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <StackPanel>
+            <TextBlock FontWeight="Bold" Text="Switch each layer on and off" Margin="0,0,0,4" />
+            <CheckBox x:Name="chkList" Content="ListBox.Template (control template of the list)" IsChecked="True" Click="Layers_Click" />
+            <CheckBox x:Name="chkContainer" Content="ItemContainerStyle (control template of each item container)" IsChecked="True" Click="Layers_Click" />
+            <CheckBox x:Name="chkData" Content="ItemTemplate (data template of each item)" IsChecked="True" Click="Layers_Click" />
+            <ListBox x:Name="lb" Height="420" Margin="0,8,0,0" />
+        </StackPanel>
+
+        <DockPanel Grid.Column="1" Margin="14,0,0,0">
+            <TextBlock DockPanel.Dock="Top" TextWrapping="Wrap" Margin="0,0,0,8">
+                <Bold>ControlTemplate</Bold> = the look of a <Italic>control</Italic>. <Bold>DataTemplate</Bold> = the look of <Italic>data</Italic>.
+                They nest: a content control's ControlTemplate contains a ContentPresenter, and that ContentPresenter's
+                ContentTemplate <Italic>is</Italic> a DataTemplate. A DataTemplate may in turn contain controls, each with its own ControlTemplate.
+            </TextBlock>
+            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,4">
+                <Button Content="Show visual tree of the first item" Padding="8,2" Click="ShowTree_Click" />
+                <TextBlock Text="  (who created each element: TemplatedParent)" VerticalAlignment="Center" Foreground="DimGray" />
+            </StackPanel>
+            <TextBox x:Name="txtTree" FontFamily="Consolas" FontSize="11" IsReadOnly="True"
+                     VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" />
+        </DockPanel>
+    </Grid>
+</Window>

@@ -1,0 +1,19 @@
+<Application x:Class="Ex03_ResourceDictionaries.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             StartupUri="MainWindow.xaml">
+    <!-- Merge dictionary files into the application resources: every window can use them. -->
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <!-- Relative path inside this project (the tutorial's example). -->
+                <ResourceDictionary Source="res/fontRes.xaml" />
+                <!-- The theme. MainWindow replaces this entry at run time. -->
+                <ResourceDictionary Source="Themes/Light.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <!-- Resources can also be defined here, next to the merged ones. -->
+            <CornerRadius x:Key="panelCorner">6</CornerRadius>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

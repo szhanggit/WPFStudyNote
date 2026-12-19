@@ -1,0 +1,138 @@
+<Window x:Class="Ex09_ItemTemplates.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:models="clr-namespace:Ex09_ItemTemplates.Models"
+        Title="Ex09 - Item Templates (ListBox, ListView)" Height="620" Width="1060"
+        WindowStartupLocation="CenterScreen">
+    <Window.Resources>
+        <!-- The tutorial's lbitemDTemplate01: DataTriggers style some departments differently. -->
+        <DataTemplate x:Key="lbitemDTemplate01" DataType="{x:Type models:DepartmentInfo}">
+            <Border x:Name="br" BorderBrush="LightBlue" BorderThickness="1" Width="140" Padding="2,1" CornerRadius="2">
+                <TextBlock x:Name="txt" Text="{Binding DepartmentName}" />
+            </Border>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding DepartmentName}" Value="Computer Science">
+                    <Setter Property="BorderBrush" TargetName="br" Value="DarkRed" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding DepartmentName}" Value="Art">
+                    <Setter Property="Background" TargetName="br" Value="Purple" />
+                    <Setter Property="FontWeight" TargetName="txt" Value="Bold" />
+                    <Setter Property="Foreground" TargetName="txt" Value="White" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding DepartmentName}" Value="History">
+                    <Setter Property="Background" TargetName="br" Value="Blue" />
+                    <Setter Property="Foreground" TargetName="txt" Value="White" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+
+        <!-- The tutorial's lbitemDTemplate02: one line with three columns. -->
+        <DataTemplate x:Key="lbitemDTemplate02" DataType="{x:Type models:DepartmentInfo}">
+            <Border x:Name="br" BorderBrush="LightBlue" BorderThickness="0" Width="260" Padding="2,1" CornerRadius="2">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock x:Name="id" Text="{Binding DepartmentId}" Width="30" />
+                    <TextBlock x:Name="txt" Text="{Binding DepartmentName}" Width="130" Margin="5,0" />
+                    <TextBlock x:Name="pyno" Text="{Binding PYNo}" Width="50" Foreground="Gray" />
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+
+        <!-- The tutorial's lvitemDTemplate03: a small card with labels. -->
+        <DataTemplate x:Key="lvitemDTemplate03" DataType="{x:Type models:DepartmentInfo}">
+            <Border x:Name="br" BorderBrush="LightBlue" BorderThickness="1" Width="170" Padding="4,2" CornerRadius="2">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="Id" Width="44" Foreground="Gray" />
+                        <TextBlock x:Name="id" Text="{Binding DepartmentId}" Margin="5,0" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="Name" Width="44" Foreground="Gray" />
+                        <TextBlock x:Name="txt" Text="{Binding DepartmentName}" Margin="5,0" FontWeight="Bold" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="Code" Width="44" Foreground="Gray" />
+                        <TextBlock x:Name="pyno" Text="{Binding PYNo}" Margin="5,0" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+
+        <!--
+            An IMPLICIT data template: DataType and no x:Key.
+            Every DepartmentInfo shown anywhere in this window WITHOUT an explicit template uses it.
+            (Its resource key is the type itself.)
+        -->
+        <DataTemplate DataType="{x:Type models:DepartmentInfo}">
+            <Grid Width="240" Margin="0,2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="100" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{Binding DepartmentName}" />
+                <!-- a bar proportional to the student count (max 400) -->
+                <Rectangle Grid.Column="1" Height="10" HorizontalAlignment="Left" Fill="SteelBlue"
+                           Width="{Binding StudentCount, Converter={x:Static models:Scale.Quarter}}" />
+            </Grid>
+        </DataTemplate>
+    </Window.Resources>
+
+    <Grid Margin="14">
+        <Grid.ColumnDefinitions>
+            <!--
+                Fixed widths, not Auto: an Auto column measures its content with INFINITE width,
+                and the WrapPanel in the ListView below (spanning both columns) would never wrap.
+            -->
+            <ColumnDefinition Width="210" />
+            <ColumnDefinition Width="310" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <TextBlock FontWeight="Bold" Text="ListBox + lbitemDTemplate01" />
+        <ListBox Grid.Row="1" Name="lbDepartmentList1" Width="200" Margin="0,4,10,10" ItemTemplate="{StaticResource lbitemDTemplate01}" />
+
+        <TextBlock Grid.Column="1" FontWeight="Bold" Text="ListBox + lbitemDTemplate02 (switchable)" />
+        <ListBox Grid.Row="1" Grid.Column="1" Name="lbDepartmentList2" Width="300" Margin="0,4,10,10" ItemTemplate="{StaticResource lbitemDTemplate02}" />
+
+        <TextBlock Grid.Column="2" FontWeight="Bold" Text="No ItemTemplate set" />
+        <StackPanel Grid.Row="1" Grid.Column="2" Margin="0,4,0,10">
+            <TextBlock Text="ComboBox: picks up the implicit DataTemplate" Foreground="Gray" />
+            <ComboBox x:Name="cboDept" SelectedIndex="0" Width="280" HorizontalAlignment="Left" Margin="0,2,0,10" />
+            <TextBlock Text="ListBox with DisplayMemberPath=&quot;DepartmentName&quot;" Foreground="Gray" />
+            <ListBox x:Name="lbDisplayMember" DisplayMemberPath="DepartmentName" Height="80" Width="280" HorizontalAlignment="Left" Margin="0,2,0,0" />
+            <TextBlock Text="DisplayMemberPath is a shortcut for a one-TextBlock template; it cannot be combined with ItemTemplate."
+                       TextWrapping="Wrap" Foreground="DimGray" Width="280" HorizontalAlignment="Left" />
+        </StackPanel>
+
+        <TextBlock Grid.Row="2" Grid.ColumnSpan="2" FontWeight="Bold" Text="ListView + lvitemDTemplate03 (in a WrapPanel)" />
+        <ListView Grid.Row="3" Grid.ColumnSpan="2" Name="lvDepartmentList" Margin="0,4,10,0" ItemTemplate="{StaticResource lvitemDTemplate03}"
+                  ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            <ListView.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <WrapPanel />
+                </ItemsPanelTemplate>
+            </ListView.ItemsPanel>
+        </ListView>
+
+        <StackPanel Grid.Row="2" Grid.RowSpan="2" Grid.Column="2">
+            <TextBlock FontWeight="Bold" Text="Switch the template at run time" />
+            <StackPanel Orientation="Horizontal" Margin="0,4,0,8">
+                <Button Content="List 2: template 01" Padding="6,2" Margin="0,0,6,0" Click="Template01_Click" />
+                <Button Content="List 2: template 02" Padding="6,2" Margin="0,0,6,0" Click="Template02_Click" />
+                <Button Content="List 2: implicit" Padding="6,2" Click="Implicit_Click" />
+            </StackPanel>
+            <TextBlock FontWeight="Bold" Text="Selection is the DATA object, not the visuals" />
+            <TextBlock x:Name="txtSelected" FontFamily="Consolas" Margin="0,4,0,0" />
+            <TextBlock TextWrapping="Wrap" Margin="0,12,0,0">
+                An <Bold>item template</Bold> (ItemTemplate) is a DataTemplate applied to every item of an ItemsControl.
+                Each item is wrapped in a container (ListBoxItem, ListViewItem...) which is a ContentControl;
+                the ItemTemplate becomes that container's ContentTemplate.
+            </TextBlock>
+        </StackPanel>
+    </Grid>
+</Window>

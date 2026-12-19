@@ -1,0 +1,66 @@
+<Window x:Class="Ex02_BindingInCode.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Ex02 - Creating Bindings in C#" Height="600" Width="960"
+        WindowStartupLocation="CenterScreen">
+    <!-- No {Binding} anywhere in this file: every binding is created in MainWindow.xaml.cs. -->
+    <Grid Margin="12">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="360" />
+        </Grid.ColumnDefinitions>
+
+        <StackPanel>
+            <GroupBox Header="1. Control to control (the tutorial's code)" Padding="8">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="txtName1" Width="80" VerticalAlignment="Center" />
+                        <TextBox x:Name="txtName1" Width="220" Text="Leah" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                        <TextBlock Text="txtName2" Width="80" VerticalAlignment="Center" />
+                        <TextBox x:Name="txtName2" Width="220" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                        <Button Content="txtName2.SetBinding(...)" Padding="8,2" Margin="0,0,6,0" Click="BindWithSetBinding_Click" />
+                        <Button Content="BindingOperations.SetBinding(...)" Padding="8,2" Margin="0,0,6,0" Click="BindWithOperations_Click" />
+                        <Button Content="ClearBinding" Padding="8,2" Click="ClearBinding_Click" />
+                    </StackPanel>
+                </StackPanel>
+            </GroupBox>
+
+            <GroupBox Header="2. .NET object to control" Padding="8" Margin="0,10,0,0">
+                <StackPanel>
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,6"
+                               Text="userInfo (a plain C# object) is the source; lblName.Content is the target. Created with bind3.Source = userInfo." />
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="lblName:" VerticalAlignment="Center" />
+                        <Label x:Name="lblName" MinWidth="160" Background="#FFEFEFEF" Margin="6,0" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                        <TextBox x:Name="txtNewName" Width="160" Text="Zhang San" />
+                        <Button Content="userInfo.UserName = text" Padding="8,2" Margin="6,0" Click="SetUserName_Click" />
+                    </StackPanel>
+                </StackPanel>
+            </GroupBox>
+
+            <GroupBox Header="3. A binding with options, to a different target property" Padding="8" Margin="0,10,0,0">
+                <StackPanel>
+                    <Slider x:Name="sldAngle" Minimum="0" Maximum="360" Width="260" HorizontalAlignment="Left" />
+                    <Border x:Name="rotated" Width="120" Height="40" Background="SteelBlue" Margin="0,30" HorizontalAlignment="Left"
+                            RenderTransformOrigin="0.5,0.5">
+                        <Border.RenderTransform>
+                            <RotateTransform x:Name="rotate" />
+                        </Border.RenderTransform>
+                        <TextBlock x:Name="txtAngle" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                </StackPanel>
+            </GroupBox>
+        </StackPanel>
+
+        <DockPanel Grid.Column="1" Margin="12,0,0,0">
+            <Button DockPanel.Dock="Top" Content="Inspect the binding on txtName2.Text" Padding="8,2" Click="Inspect_Click" />
+            <TextBox x:Name="txtInspect" FontFamily="Consolas" FontSize="12" IsReadOnly="True" TextWrapping="Wrap" Margin="0,6,0,0" />
+        </DockPanel>
+    </Grid>
+</Window>

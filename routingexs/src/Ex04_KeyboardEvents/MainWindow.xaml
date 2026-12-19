@@ -1,0 +1,57 @@
+<Window x:Class="Ex04_KeyboardEvents.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Ex04 - Keyboard Events" Height="600" Width="1040"
+        WindowStartupLocation="CenterScreen"
+        PreviewKeyDown="Window_PreviewKeyDown">
+    <!--
+        Window.PreviewKeyDown tunnels from the Window down to the focused element, so the
+        Window sees every key first - a good place for global shortcuts (F1 here).
+    -->
+    <Grid Margin="10">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="460" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <StackPanel>
+            <GroupBox Header="1. Event probe: type into this box" Padding="8">
+                <StackPanel>
+                    <TextBox x:Name="txtProbe" FontSize="16" />
+                    <CheckBox x:Name="chkHandledToo" Content="Also show events the TextBox already handled (handledEventsToo)"
+                              IsChecked="True" Margin="0,6,0,0" />
+                    <TextBlock TextWrapping="Wrap" Foreground="DimGray" Margin="0,6,0,0"
+                               Text="TextBox handles TextInput itself (to insert the character) and some keys in KeyDown (Backspace, arrows...), so those bubbling events arrive already handled. Untick the box to see which ones a normal handler would miss." />
+                </StackPanel>
+            </GroupBox>
+
+            <GroupBox Header="2. Digits only (PreviewTextInput + Pasting)" Padding="8" Margin="0,10,0,0">
+                <StackPanel>
+                    <TextBox x:Name="txtDigits" PreviewTextInput="TxtDigits_PreviewTextInput"
+                             PreviewKeyDown="TxtDigits_PreviewKeyDown" />
+                    <TextBlock TextWrapping="Wrap" Foreground="DimGray" Margin="0,6,0,0"
+                               Text="Letters are rejected in the tunnel phase, before the TextBox ever sees them. Space is blocked in PreviewKeyDown because it produces no TextInput in a TextBox. Pasting non-digits is blocked too." />
+                </StackPanel>
+            </GroupBox>
+
+            <GroupBox Header="3. Enter moves to the next field (KeyDown)" Padding="8" Margin="0,10,0,0">
+                <StackPanel KeyDown="Form_KeyDown">
+                    <TextBox Text="Name" Margin="0,0,0,4" />
+                    <TextBox Text="Phone" Margin="0,0,0,4" />
+                    <TextBox Text="Email" />
+                </StackPanel>
+            </GroupBox>
+
+            <TextBlock x:Name="txtKeyInfo" Margin="0,10,0,0" FontFamily="Consolas"
+                       Text="Press any key; F1 is handled globally by the Window." />
+        </StackPanel>
+
+        <DockPanel Grid.Column="1" Margin="10,0,0,0">
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,4">
+                <Button DockPanel.Dock="Right" Content="Clear" Padding="8,0" Click="ClearLog_Click" />
+                <TextBlock Text="Log (probe box)" VerticalAlignment="Center" />
+            </DockPanel>
+            <ListBox x:Name="lstLog" FontFamily="Consolas" FontSize="12" />
+        </DockPanel>
+    </Grid>
+</Window>

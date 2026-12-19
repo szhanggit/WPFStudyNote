@@ -1,0 +1,103 @@
+<Window x:Class="Ex04_RoutedCommands.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Ex04_RoutedCommands"
+        Title="Ex04 - RoutedCommand and RoutedUICommand" Height="600" Width="900"
+        WindowStartupLocation="CenterScreen">
+
+    <Window.Resources>
+        <!-- 1) A RoutedUICommand created in XAML, as in the tutorial. -->
+        <RoutedUICommand x:Key="btnLoginCmd" Text="Log in (XAML command)" />
+    </Window.Resources>
+
+    <Window.CommandBindings>
+        <!-- The XAML command and the C# command share the same handlers. -->
+        <CommandBinding Command="{StaticResource btnLoginCmd}"
+                        Executed="Login_Executed" CanExecute="Login_CanExecute" />
+        <CommandBinding Command="local:AppCommands.Login"
+                        Executed="Login_Executed" CanExecute="Login_CanExecute" />
+        <CommandBinding Command="local:AppCommands.Logout"
+                        Executed="Logout_Executed" CanExecute="Logout_CanExecute" />
+
+        <!-- Fallback: reached only when no panel below handled Highlight. -->
+        <CommandBinding Command="local:AppCommands.Highlight"
+                        Executed="WindowHighlight_Executed"
+                        PreviewExecuted="Highlight_PreviewExecuted" />
+    </Window.CommandBindings>
+
+    <DockPanel>
+        <Menu DockPanel.Dock="Top">
+            <MenuItem Header="_Account">
+                <!-- Text and gesture come from the RoutedUICommand. -->
+                <MenuItem Command="local:AppCommands.Login" />
+                <MenuItem Command="local:AppCommands.Logout" />
+            </MenuItem>
+            <MenuItem Header="_Tools">
+                <!-- RoutedCommand has no Text: we must give a Header. -->
+                <MenuItem Header="_Highlight focused panel" Command="local:AppCommands.Highlight" InputGestureText="Ctrl+H" />
+            </MenuItem>
+        </Menu>
+        <ToolBar DockPanel.Dock="Top">
+            <Button Content="Highlight" Command="local:AppCommands.Highlight" />
+            <Separator />
+            <Button Content="Log out" Command="local:AppCommands.Logout" />
+        </ToolBar>
+
+        <Grid Margin="10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Margin="0,0,10,0">
+                <GroupBox Header="1. RoutedUICommand: log in" Padding="8">
+                    <StackPanel>
+                        <TextBlock Text="User name" />
+                        <TextBox x:Name="txtUser" Margin="0,2,0,6" />
+                        <TextBlock x:Name="txtStatus" Text="Not logged in" Foreground="Gray" Margin="0,0,0,6" />
+                        <StackPanel Orientation="Horizontal">
+                            <!-- Content is not set: Button does not read Command.Text (only MenuItem does). -->
+                            <Button Content="{Binding Command.Text, RelativeSource={RelativeSource Self}}"
+                                    Command="{StaticResource btnLoginCmd}" Padding="8,2" Margin="0,0,6,0" />
+                            <Button Content="{Binding Command.Text, RelativeSource={RelativeSource Self}}"
+                                    Command="local:AppCommands.Login" Padding="8,2" />
+                        </StackPanel>
+                    </StackPanel>
+                </GroupBox>
+
+                <GroupBox Header="2. Routing: which binding handles Highlight?" Padding="8" Margin="0,10,0,0">
+                    <StackPanel>
+                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6"
+                                   Text="Click into panel A or B, then press Ctrl+H or the toolbar button. The command starts at the focused TextBox and walks UP the tree; the first CommandBinding it meets runs. With focus elsewhere (e.g. the user name box), the Window's binding runs." />
+                        <Border x:Name="panelA" BorderBrush="SteelBlue" BorderThickness="2" Padding="8" Margin="0,0,0,6">
+                            <Border.CommandBindings>
+                                <CommandBinding Command="local:AppCommands.Highlight" Executed="PanelHighlight_Executed" />
+                            </Border.CommandBindings>
+                            <StackPanel>
+                                <TextBlock Text="Panel A" FontWeight="Bold" />
+                                <TextBox Text="focus me" />
+                            </StackPanel>
+                        </Border>
+                        <Border x:Name="panelB" BorderBrush="DarkOrange" BorderThickness="2" Padding="8">
+                            <Border.CommandBindings>
+                                <CommandBinding Command="local:AppCommands.Highlight" Executed="PanelHighlight_Executed" />
+                            </Border.CommandBindings>
+                            <StackPanel>
+                                <TextBlock Text="Panel B" FontWeight="Bold" />
+                                <TextBox Text="or focus me" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </GroupBox>
+            </StackPanel>
+
+            <DockPanel Grid.Column="1">
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,4">
+                    <Button DockPanel.Dock="Right" Content="Clear" Padding="8,0" Click="ClearLog_Click" />
+                    <TextBlock Text="Log" VerticalAlignment="Center" />
+                </DockPanel>
+                <ListBox x:Name="lstLog" FontFamily="Consolas" FontSize="12" />
+            </DockPanel>
+        </Grid>
+    </DockPanel>
+</Window>

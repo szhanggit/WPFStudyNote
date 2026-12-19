@@ -1,0 +1,91 @@
+<Window x:Class="Ex03_CommandBinding.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Ex03 - CommandBinding" Height="560" Width="880"
+        WindowStartupLocation="CenterScreen">
+
+    <!--
+        CommandBinding = "when THIS command reaches this element, call these handlers".
+        ApplicationCommands.New / Open / Save have no built-in implementation anywhere,
+        so without these bindings their buttons would stay disabled forever.
+        (Save is bound in code-behind instead, to show the C# way.)
+    -->
+    <Window.CommandBindings>
+        <CommandBinding Command="ApplicationCommands.New"
+                        Executed="New_Executed" />
+        <CommandBinding Command="ApplicationCommands.Open"
+                        Executed="Open_Executed" CanExecute="Open_CanExecute" />
+    </Window.CommandBindings>
+
+    <!--
+        InputBindings map a gesture to a command. New, Open and Save already carry
+        Ctrl+N / Ctrl+O / Ctrl+S, so we only add extra gestures here.
+    -->
+    <Window.InputBindings>
+        <KeyBinding Key="F2" Command="ApplicationCommands.Save" />
+        <MouseBinding Gesture="Ctrl+MiddleClick" Command="ApplicationCommands.New" />
+    </Window.InputBindings>
+
+    <DockPanel>
+        <Menu DockPanel.Dock="Top">
+            <MenuItem Header="_File">
+                <MenuItem Command="ApplicationCommands.New" />
+                <MenuItem Command="ApplicationCommands.Open" />
+                <MenuItem Command="ApplicationCommands.Save" InputGestureText="Ctrl+S, F2" />
+            </MenuItem>
+        </Menu>
+        <ToolBar DockPanel.Dock="Top">
+            <Button Command="ApplicationCommands.New" Content="New" />
+            <Button Command="ApplicationCommands.Open" Content="Open" />
+            <Button Command="ApplicationCommands.Save" Content="Save" />
+        </ToolBar>
+
+        <Grid Margin="10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Margin="0,0,10,0">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,6">
+                    <Run FontWeight="Bold">Document</Run> - Save is only enabled when the text has changed. Open is disabled while "Lock Open" is checked.
+                </TextBlock>
+                <TextBox x:Name="txtDoc" Height="120" AcceptsReturn="True" TextWrapping="Wrap"
+                         VerticalScrollBarVisibility="Auto" TextChanged="TxtDoc_TextChanged" />
+                <CheckBox x:Name="chkLockOpen" Content="Lock Open (Open.CanExecute returns false)" Margin="0,6,0,0" />
+
+                <GroupBox Header="CommandBinding scope" Margin="0,14,0,0" Padding="8">
+                    <StackPanel>
+                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6"
+                                   Text="ApplicationCommands.Properties is bound only on the left border. A routed command looks for a binding from the target UP the tree, so the button inside the left border works and the one in the right border stays disabled." />
+                        <UniformGrid Columns="2">
+                            <Border BorderBrush="SeaGreen" BorderThickness="2" Padding="8" Margin="0,0,4,0">
+                                <Border.CommandBindings>
+                                    <CommandBinding Command="ApplicationCommands.Properties"
+                                                    Executed="Properties_Executed" />
+                                </Border.CommandBindings>
+                                <!-- CommandTarget = the button itself, so routing starts here and walks up. -->
+                                <Button Content="Properties (bound)"
+                                        Command="ApplicationCommands.Properties"
+                                        CommandTarget="{Binding RelativeSource={RelativeSource Self}}" />
+                            </Border>
+                            <Border BorderBrush="IndianRed" BorderThickness="2" Padding="8" Margin="4,0,0,0">
+                                <Button Content="Properties (no binding)"
+                                        Command="ApplicationCommands.Properties"
+                                        CommandTarget="{Binding RelativeSource={RelativeSource Self}}" />
+                            </Border>
+                        </UniformGrid>
+                    </StackPanel>
+                </GroupBox>
+            </StackPanel>
+
+            <DockPanel Grid.Column="1">
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,4">
+                    <Button DockPanel.Dock="Right" Content="Clear" Padding="8,0" Click="ClearLog_Click" />
+                    <TextBlock Text="Log (try Ctrl+N, Ctrl+O, Ctrl+S, F2, Ctrl + middle click)" VerticalAlignment="Center" />
+                </DockPanel>
+                <ListBox x:Name="lstLog" FontFamily="Consolas" FontSize="12" />
+            </DockPanel>
+        </Grid>
+    </DockPanel>
+</Window>

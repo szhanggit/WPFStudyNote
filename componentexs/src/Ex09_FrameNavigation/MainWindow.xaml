@@ -1,0 +1,43 @@
+<Window x:Class="Ex09_FrameNavigation.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Ex09 - Frame and Page Navigation" Height="620" Width="1060"
+        WindowStartupLocation="CenterScreen">
+    <Grid Margin="12">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="280" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <StackPanel>
+            <TextBlock FontWeight="Bold" Text="Navigate (the tutorial's four ways)" Margin="0,0,0,6" />
+            <Button Content="1. Navigate(new Uri(&quot;...UserInfoPage.xaml&quot;))" Margin="0,0,0,4" Click="ByUri_Click" />
+            <Button Content="2. Navigate(new UserInfoPage())" Margin="0,0,0,4" Click="ByObject_Click" />
+            <Button Content="3. NavigationService.Navigate(page, data)" Margin="0,0,0,4" Click="WithData_Click" />
+            <Button Content="4. framePage.Content = page" Margin="0,0,0,4" Click="ByContent_Click" />
+
+            <TextBlock FontWeight="Bold" Text="History" Margin="0,14,0,6" />
+            <StackPanel Orientation="Horizontal">
+                <Button x:Name="btnBack" Content="◀ Back" Width="80" Margin="0,0,6,0" Click="Back_Click" />
+                <Button x:Name="btnForward" Content="Forward ▶" Width="80" Margin="0,0,6,0" Click="Forward_Click" />
+                <Button Content="Refresh" Width="70" Click="Refresh_Click" />
+            </StackPanel>
+            <CheckBox x:Name="chkNavUI" Content="NavigationUIVisibility = Visible" IsChecked="True" Margin="0,8,0,0" Click="ChkNavUI_Click" />
+            <CheckBox x:Name="chkBlock" Content="Navigating: cancel navigation to MenuInfoPage" Margin="0,4,0,0" />
+
+            <TextBlock Text="BackStack:" Margin="0,10,0,2" />
+            <ListBox x:Name="lstBack" Height="70" FontSize="11" />
+            <TextBlock Text="ForwardStack:" Margin="0,6,0,2" />
+            <ListBox x:Name="lstForward" Height="50" FontSize="11" />
+        </StackPanel>
+
+        <DockPanel Grid.Column="1" Margin="14,0,0,0">
+            <ListBox x:Name="lstEvents" DockPanel.Dock="Bottom" Height="140" FontFamily="Consolas" FontSize="11" Margin="0,8,0,0" />
+            <Border BorderBrush="Gray" BorderThickness="1">
+                <!-- The tutorial's Frame. The initial page comes from Source. -->
+                <Frame Name="framePage" Source="Pages/RoleInfoPage.xaml" NavigationUIVisibility="Visible"
+                       Navigating="FramePage_Navigating" Navigated="FramePage_Navigated" LoadCompleted="FramePage_LoadCompleted" />
+            </Border>
+        </DockPanel>
+    </Grid>
+</Window>

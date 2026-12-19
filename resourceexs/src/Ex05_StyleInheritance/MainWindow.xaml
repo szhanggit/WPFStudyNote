@@ -1,0 +1,120 @@
+<Window x:Class="Ex05_StyleInheritance.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Ex05 - Multi-level Styles" Height="600" Width="1000"
+        WindowStartupLocation="CenterScreen">
+    <Window.Resources>
+        <!-- The tutorial's base style... -->
+        <Style TargetType="Button" x:Key="baseBtnStyle">
+            <Setter Property="Width" Value="90" />
+            <Setter Property="Height" Value="32" />
+            <Setter Property="FontFamily" Value="KaiTi" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Margin" Value="0,0,8,8" />
+        </Style>
+
+        <!-- ...and two styles built on it with BasedOn. They add or override setters. -->
+        <Style TargetType="Button" x:Key="confirmBtnStyle" BasedOn="{StaticResource baseBtnStyle}">
+            <Setter Property="Background" Value="Orange" />
+            <Setter Property="Foreground" Value="Blue" />
+        </Style>
+        <Style TargetType="Button" x:Key="cancelBtnStyle" BasedOn="{StaticResource baseBtnStyle}">
+            <Setter Property="Background" Value="Gray" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+
+        <!-- A third level: BasedOn a style that is itself BasedOn another. -->
+        <Style TargetType="Button" x:Key="dangerBtnStyle" BasedOn="{StaticResource cancelBtnStyle}">
+            <Setter Property="Background" Value="Crimson" />
+            <Setter Property="Width" Value="140" />
+        </Style>
+    </Window.Resources>
+
+    <TabControl Margin="8">
+        <TabItem Header="1. BasedOn">
+            <StackPanel Margin="12">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,10"
+                           Text="An element can have only one Style, but a style can be BasedOn another one. baseBtnStyle sets size and font; confirm/cancel add colors; danger is based on cancel and changes color and width again." />
+                <WrapPanel>
+                    <Button Content="Base" Style="{StaticResource baseBtnStyle}" />
+                    <Button Content="OK" Style="{StaticResource confirmBtnStyle}" />
+                    <Button Content="Cancel" Style="{StaticResource cancelBtnStyle}" />
+                    <Button Content="Delete all" Style="{StaticResource dangerBtnStyle}" />
+                </WrapPanel>
+                <TextBlock FontFamily="Consolas" Margin="0,12,0,0" TextWrapping="Wrap">
+                    baseBtnStyle      Width=90  Height=32  KaiTi 14 Bold<LineBreak />
+                    ├ confirmBtnStyle + Background=Orange  Foreground=Blue<LineBreak />
+                    └ cancelBtnStyle  + Background=Gray    Foreground=White<LineBreak />
+                    　 └ dangerBtnStyle + Background=Crimson (overrides)  Width=140 (overrides)
+                </TextBlock>
+            </StackPanel>
+        </TabItem>
+
+        <TabItem Header="2. BasedOn an implicit style">
+            <Grid Margin="12">
+                <Grid.Resources>
+                    <!-- The implicit style of this scope. -->
+                    <Style TargetType="Button">
+                        <Setter Property="Background" Value="LightSteelBlue" />
+                        <Setter Property="Padding" Value="12,4" />
+                        <Setter Property="Margin" Value="0,0,8,8" />
+                    </Style>
+                    <!--
+                        To extend the implicit style, use its key - which is the type itself:
+                        BasedOn="{StaticResource {x:Type Button}}"
+                    -->
+                    <Style x:Key="boldButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                        <Setter Property="FontWeight" Value="Bold" />
+                    </Style>
+                    <!-- Without BasedOn, a keyed style starts from scratch (only the theme defaults). -->
+                    <Style x:Key="boldButtonNoBase" TargetType="Button">
+                        <Setter Property="FontWeight" Value="Bold" />
+                    </Style>
+                </Grid.Resources>
+                <StackPanel>
+                    <WrapPanel>
+                        <Button Content="Implicit style" />
+                        <Button Content="boldButton (BasedOn implicit)" Style="{StaticResource boldButton}" />
+                        <Button Content="boldButtonNoBase" Style="{StaticResource boldButtonNoBase}" />
+                    </WrapPanel>
+                    <TextBlock TextWrapping="Wrap" Foreground="DimGray"
+                               Text="Setting Style replaces the implicit style completely. The third button lost the blue background and padding; the second kept them thanks to BasedOn." />
+                </StackPanel>
+            </Grid>
+        </TabItem>
+
+        <TabItem Header="3. Value inheritance through containers">
+            <Grid Margin="12">
+                <Grid.Resources>
+                    <!-- A style for the CONTAINER. Font properties are inherited by every child. -->
+                    <Style x:Key="formPanel" TargetType="StackPanel">
+                        <Setter Property="TextElement.FontFamily" Value="Georgia" />
+                        <Setter Property="TextElement.FontSize" Value="15" />
+                        <Setter Property="TextElement.Foreground" Value="DarkSlateBlue" />
+                        <Setter Property="Background" Value="#FFF4F4FF" />
+                        <Setter Property="Margin" Value="0,0,0,10" />
+                    </Style>
+                </Grid.Resources>
+                <StackPanel>
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,10"
+                               Text="To give a group of controls the same font, you do not need a style per control: style the container. Inheritable properties (all font properties, Foreground, IsEnabled, FlowDirection...) flow down to the children." />
+                    <StackPanel Style="{StaticResource formPanel}">
+                        <TextBlock Text="A TextBlock" Margin="6" />
+                        <Label Content="A Label" />
+                        <CheckBox Content="A CheckBox" Margin="6" />
+                        <Button Content="A Button" HorizontalAlignment="Left" Margin="6" Padding="8,2" />
+                    </StackPanel>
+                    <CheckBox x:Name="chkEnabled" Content="IsEnabled is inherited too (untick to disable the whole group)" IsChecked="True" />
+                    <StackPanel IsEnabled="{Binding IsChecked, ElementName=chkEnabled}" Orientation="Horizontal" Margin="0,6,0,0">
+                        <TextBox Width="120" Text="child 1" Margin="0,0,6,0" />
+                        <Button Content="child 2" Padding="8,2" Margin="0,0,6,0" />
+                        <ComboBox Width="120" SelectedIndex="0">
+                            <ComboBoxItem Content="child 3" />
+                        </ComboBox>
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
+        </TabItem>
+    </TabControl>
+</Window>

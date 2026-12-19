@@ -1,0 +1,107 @@
+<Window x:Class="Ex03_ObjectBinding.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Ex03_ObjectBinding"
+        Title="Ex03 - Binding .NET Objects and DataContext" Height="640" Width="1000"
+        WindowStartupLocation="CenterScreen">
+    <Window.Resources>
+        <!-- A .NET object created in XAML and used with Source={StaticResource ...}. -->
+        <local:NotifyingStudent x:Key="resourceStudent" Name="Wang Wu" Age="22" />
+    </Window.Resources>
+
+    <TabControl Margin="8">
+        <!-- 1. Plain object vs INotifyPropertyChanged -->
+        <TabItem Header="1. INotifyPropertyChanged">
+            <Grid Margin="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <GroupBox x:Name="plainBox" Header="PlainStudent (no notification)" Padding="8" Margin="0,0,6,0">
+                    <StackPanel>
+                        <TextBlock Text="{Binding Name, StringFormat='Name: {0}'}" FontSize="16" />
+                        <TextBlock Text="{Binding Age, StringFormat='Age: {0}'}" FontSize="16" />
+                        <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" Margin="0,8,0,0" />
+                        <TextBlock TextWrapping="Wrap" Foreground="DimGray" Margin="0,4,0,0"
+                                   Text="Typing here updates the object, and even the Name above: WPF writes through a PropertyDescriptor, which tells other bindings. But a change made in C# (Age + 1) is invisible - nobody tells the UI." />
+                        <Button Content="Age + 1 in C#" HorizontalAlignment="Left" Padding="8,2" Margin="0,8,0,0" Click="PlainAge_Click" />
+                        <Button Content="Show the real values in memory" HorizontalAlignment="Left" Padding="8,2" Margin="0,4,0,0" Click="ShowPlain_Click" />
+                    </StackPanel>
+                </GroupBox>
+                <GroupBox x:Name="notifyBox" Grid.Column="1" Header="NotifyingStudent (INotifyPropertyChanged)" Padding="8" Margin="6,0,0,0">
+                    <StackPanel>
+                        <TextBlock Text="{Binding Name, StringFormat='Name: {0}'}" FontSize="16" />
+                        <TextBlock Text="{Binding Age, StringFormat='Age: {0}'}" FontSize="16" />
+                        <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" Margin="0,8,0,0" />
+                        <TextBlock TextWrapping="Wrap" Foreground="DimGray" Margin="0,4,0,0"
+                                   Text="Everything stays in sync both ways." />
+                        <Button Content="Age + 1 in C#" HorizontalAlignment="Left" Padding="8,2" Margin="0,8,0,0" Click="NotifyAge_Click" />
+                    </StackPanel>
+                </GroupBox>
+            </Grid>
+        </TabItem>
+
+        <!-- 2. DataContext lookup -->
+        <TabItem Header="2. DataContext lookup">
+            <Grid Margin="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="300" />
+                </Grid.ColumnDefinitions>
+                <!--
+                    A binding without Source/ElementName/RelativeSource uses DataContext.
+                    WPF looks for the nearest non-null DataContext: the element itself,
+                    then its parent, then ... up to the Window.
+                -->
+                <Border x:Name="outerBorder" BorderBrush="SteelBlue" BorderThickness="2" Padding="10">
+                    <StackPanel>
+                        <TextBlock Text="outerBorder: DataContext = student A" FontWeight="Bold" Foreground="SteelBlue" />
+                        <TextBlock Text="{Binding Name, StringFormat='Inherited from outerBorder: {0}'}" />
+                        <Border x:Name="innerBorder" BorderBrush="DarkOrange" BorderThickness="2" Padding="10" Margin="0,10,0,0">
+                            <StackPanel>
+                                <TextBlock Text="innerBorder: its own DataContext = student B (overrides)" FontWeight="Bold" Foreground="DarkOrange" />
+                                <TextBlock Text="{Binding Name, StringFormat='From innerBorder: {0}'}" />
+                                <TextBlock Text="{Binding Age, StringFormat='Age: {0}'}" />
+                            </StackPanel>
+                        </Border>
+                        <TextBlock Text="{Binding Age, StringFormat='Back outside innerBorder - student A again, age {0}'}" Margin="0,10,0,0" />
+                    </StackPanel>
+                </Border>
+                <StackPanel Grid.Column="1" Margin="12,0,0,0">
+                    <Button Content="innerBorder.DataContext = null" Padding="8,2" Click="ClearInner_Click" />
+                    <Button Content="innerBorder.DataContext = student B" Padding="8,2" Margin="0,4,0,0" Click="RestoreInner_Click" />
+                    <Button Content="Swap student A and B on outerBorder" Padding="8,2" Margin="0,4,0,0" Click="SwapOuter_Click" />
+                    <TextBlock TextWrapping="Wrap" Foreground="DimGray" Margin="0,10,0,0"
+                               Text="Set innerBorder.DataContext to null and its TextBlocks fall back to the value inherited from outerBorder. Lookup order: current element -> parent -> ... -> Window." />
+                </StackPanel>
+            </Grid>
+        </TabItem>
+
+        <!-- 3. Other ways to name a .NET source in XAML -->
+        <TabItem Header="3. Source in XAML">
+            <StackPanel Margin="12">
+                <TextBlock FontWeight="Bold" Text="Source = {StaticResource resourceStudent} (object created in Window.Resources)" />
+                <TextBlock Text="{Binding Name, Source={StaticResource resourceStudent}}" FontSize="16" Margin="0,2,0,0" />
+                <Slider Minimum="18" Maximum="30" Width="250" HorizontalAlignment="Left" IsSnapToTickEnabled="True"
+                        Value="{Binding Age, Source={StaticResource resourceStudent}}" />
+                <TextBlock Text="{Binding Age, Source={StaticResource resourceStudent}, StringFormat='Age = {0}'}" />
+
+                <TextBlock FontWeight="Bold" Margin="0,16,0,0" Text="Source = {x:Static local:AppInfo.Version}" />
+                <TextBlock>
+                    <Run Text="{Binding Source={x:Static local:AppInfo.School}, Mode=OneWay}" />
+                    <Run Text=" - version " />
+                    <Run Text="{Binding Source={x:Static local:AppInfo.Version}, Mode=OneWay}" />
+                </TextBlock>
+
+                <TextBlock FontWeight="Bold" Margin="0,16,0,0" Text="DataContext set in XAML with property element syntax" />
+                <StackPanel>
+                    <StackPanel.DataContext>
+                        <local:NotifyingStudent Name="Zhao Liu" Age="19" />
+                    </StackPanel.DataContext>
+                    <TextBlock Text="{Binding Name, StringFormat='Name: {0}'}" />
+                    <TextBlock Text="{Binding Age, StringFormat='Age: {0}'}" />
+                </StackPanel>
+            </StackPanel>
+        </TabItem>
+    </TabControl>
+</Window>

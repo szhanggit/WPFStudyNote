@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Build Action = Resource: compiled INTO the assembly. Use pack://application:,,,/... or a relative URI. -->
+    <Resource Include="Imgs\house1.png" />
+    <Resource Include="Imgs\house2.png" />
+    <Resource Include="Imgs\tall.png" />
+    <!-- Build Action = Content + copy to output: a loose file next to the .exe. Use pack://siteoforigin:,,,/... -->
+    <Content Include="Imgs\house3.png" CopyToOutputDirectory="PreserveNewest" />
+    <!-- MediaElement plays files or URLs, not embedded resources: copy the media file to the output folder. -->
+    <Content Include="Media\melody.wav" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

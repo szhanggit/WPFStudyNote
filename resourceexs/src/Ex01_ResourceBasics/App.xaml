@@ -1,0 +1,11 @@
+<Application x:Class="Ex01_ResourceBasics.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             StartupUri="MainWindow.xaml">
+    <Application.Resources>
+        <!-- Application-level resources: visible to every window of the application. -->
+        <FontFamily x:Key="ffamily">Microsoft YaHei UI</FontFamily>
+        <SolidColorBrush x:Key="btnbgColor" Color="GreenYellow" />
+        <SolidColorBrush x:Key="appOnlyBrush" Color="Khaki" />
+    </Application.Resources>
+</Application>

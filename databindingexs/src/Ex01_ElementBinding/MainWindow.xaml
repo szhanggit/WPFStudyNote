@@ -1,0 +1,136 @@
+<Window x:Class="Ex01_ElementBinding.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Ex01 - Element-to-Element Binding" Height="640" Width="980"
+        WindowStartupLocation="CenterScreen">
+    <TabControl Margin="8">
+        <!-- 1. The tutorial's example -->
+        <TabItem Header="1. Control to control">
+            <StackPanel Margin="12">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,10">
+                    Binding syntax: <Run FontFamily="Consolas">{Binding ElementName=txtName1, Path=Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}</Run><LineBreak />
+                    ElementName = source object, Path = source property, the attribute you write it on = target property (must be a dependency property).
+                </TextBlock>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="txtName1 (source)" Width="120" VerticalAlignment="Center" />
+                    <TextBox x:Name="txtName1" Width="220" Text="TextBox" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                    <TextBlock Text="txtName2 (target)" Width="120" VerticalAlignment="Center" />
+                    <!-- Target: txtName2.Text; source: txtName1.Text -->
+                    <TextBox x:Name="txtName2" Width="220"
+                             Text="{Binding ElementName=txtName1, Path=Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                </StackPanel>
+                <TextBlock Foreground="DimGray" Margin="0,6,0,0" Text="Type in either box: data flows both ways, on every key press." />
+
+                <Separator Margin="0,16" />
+
+                <TextBlock Text="More element bindings - all without a line of C#:" FontWeight="Bold" Margin="0,0,0,6" />
+                <Slider x:Name="sldSize" Minimum="8" Maximum="40" Value="16" Width="300" HorizontalAlignment="Left" />
+                <TextBlock Text="This text follows the slider" FontSize="{Binding Value, ElementName=sldSize}" />
+                <CheckBox x:Name="chkEnable" Content="Enable the button" Margin="0,8,0,0" />
+                <Button Content="Only enabled when the box is ticked" HorizontalAlignment="Left" Padding="8,2" Margin="0,4,0,0"
+                        IsEnabled="{Binding IsChecked, ElementName=chkEnable}" />
+                <ComboBox x:Name="cboColor" Width="150" HorizontalAlignment="Left" Margin="0,8,0,0" SelectedIndex="0">
+                    <ComboBoxItem Content="SteelBlue" />
+                    <ComboBoxItem Content="Tomato" />
+                    <ComboBoxItem Content="SeaGreen" />
+                </ComboBox>
+                <!-- Path can go deeper: SelectedItem.Content -->
+                <Rectangle Width="150" Height="24" HorizontalAlignment="Left" Margin="0,4,0,0"
+                           Fill="{Binding SelectedItem.Content, ElementName=cboColor}" />
+            </StackPanel>
+        </TabItem>
+
+        <!-- 2. The four modes side by side -->
+        <TabItem Header="2. Binding modes">
+            <Grid Margin="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="160" />
+                    <ColumnDefinition Width="160" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <TextBlock Text="Source: slider" FontWeight="Bold" VerticalAlignment="Center" />
+                <Slider x:Name="sldSource" Grid.Column="1" Grid.ColumnSpan="2" Minimum="0" Maximum="100" Value="30"
+                        IsSnapToTickEnabled="True" TickFrequency="1" />
+
+                <TextBlock Grid.Row="1" Text="OneWay" VerticalAlignment="Center" />
+                <TextBox Grid.Row="1" Grid.Column="1" Margin="0,4"
+                         Text="{Binding Value, ElementName=sldSource, Mode=OneWay}" />
+                <TextBlock Grid.Row="1" Grid.Column="2" Margin="10,0" VerticalAlignment="Center" TextWrapping="Wrap"
+                           Text="source -> target. Typing here does not move the slider (and the next slider move overwrites your text)." />
+
+                <TextBlock Grid.Row="2" Text="TwoWay" VerticalAlignment="Center" />
+                <TextBox Grid.Row="2" Grid.Column="1" Margin="0,4"
+                         Text="{Binding Value, ElementName=sldSource, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBlock Grid.Row="2" Grid.Column="2" Margin="10,0" VerticalAlignment="Center" TextWrapping="Wrap"
+                           Text="source &lt;-> target. Type a number: the slider moves." />
+
+                <TextBlock Grid.Row="3" Text="OneTime" VerticalAlignment="Center" />
+                <TextBox Grid.Row="3" Grid.Column="1" Margin="0,4"
+                         Text="{Binding Value, ElementName=sldSource, Mode=OneTime}" />
+                <TextBlock Grid.Row="3" Grid.Column="2" Margin="10,0" VerticalAlignment="Center" TextWrapping="Wrap"
+                           Text="copied once when the binding starts, then never again." />
+
+                <TextBlock Grid.Row="4" Text="OneWayToSource" VerticalAlignment="Center" />
+                <TextBox Grid.Row="4" Grid.Column="1" Margin="0,4"
+                         Text="{Binding Value, ElementName=sldSource, Mode=OneWayToSource, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBlock Grid.Row="4" Grid.Column="2" Margin="10,0" VerticalAlignment="Center" TextWrapping="Wrap"
+                           Text="target -> source only. Starts empty; type a number and the slider follows, but moving the slider does not change this box." />
+
+                <TextBlock Grid.Row="5" Grid.ColumnSpan="3" Margin="0,14,0,0" TextWrapping="Wrap" Foreground="DimGray"
+                           Text="Default mode depends on the target property: user-editable properties such as TextBox.Text, CheckBox.IsChecked and Slider.Value default to TwoWay; most others (TextBlock.Text, Label.Content, ...) default to OneWay." />
+            </Grid>
+        </TabItem>
+
+        <!-- 3. UpdateSourceTrigger -->
+        <TabItem Header="3. UpdateSourceTrigger">
+            <Grid Margin="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="230" />
+                    <ColumnDefinition Width="220" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <TextBlock Text="Source TextBlock shows the source value:" Grid.ColumnSpan="2" FontWeight="Bold" />
+                <TextBlock x:Name="txtSource" Grid.Column="2" Text="Hello" FontSize="16" Foreground="DarkRed" />
+
+                <!-- Here the TextBlock is the SOURCE and the TextBox is the target, updated back with TwoWay. -->
+                <TextBlock Grid.Row="1" Text="PropertyChanged" VerticalAlignment="Center" />
+                <TextBox Grid.Row="1" Grid.Column="1" Margin="0,4"
+                         Text="{Binding Text, ElementName=txtSource, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBlock Grid.Row="1" Grid.Column="2" Margin="10,0" VerticalAlignment="Center" Text="updates the source on every key press" />
+
+                <TextBlock Grid.Row="2" Text="LostFocus (TextBox.Text default)" VerticalAlignment="Center" />
+                <TextBox Grid.Row="2" Grid.Column="1" Margin="0,4"
+                         Text="{Binding Text, ElementName=txtSource, Mode=TwoWay}" />
+                <TextBlock Grid.Row="2" Grid.Column="2" Margin="10,0" VerticalAlignment="Center" Text="updates when you press Tab or click elsewhere" />
+
+                <TextBlock Grid.Row="3" Text="Explicit" VerticalAlignment="Center" />
+                <TextBox x:Name="txtExplicit" Grid.Row="3" Grid.Column="1" Margin="0,4"
+                         Text="{Binding Text, ElementName=txtSource, Mode=TwoWay, UpdateSourceTrigger=Explicit}" />
+                <Button Grid.Row="3" Grid.Column="2" Margin="10,4" HorizontalAlignment="Left" Padding="8,0"
+                        Content="Apply (BindingExpression.UpdateSource)" Click="ApplyExplicit_Click" />
+
+                <TextBlock Grid.Row="4" Grid.ColumnSpan="3" Margin="0,14,0,0" TextWrapping="Wrap" Foreground="DimGray"
+                           Text="UpdateSourceTrigger only matters for target -> source. Default means: the default of the target property - PropertyChanged for most properties, LostFocus for TextBox.Text." />
+            </Grid>
+        </TabItem>
+    </TabControl>
+</Window>

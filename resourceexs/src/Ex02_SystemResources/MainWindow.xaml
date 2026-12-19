@@ -1,0 +1,84 @@
+<Window x:Class="Ex02_SystemResources.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Ex02 - System Resources" Height="620" Width="1000"
+        WindowStartupLocation="CenterScreen">
+    <TabControl Margin="8">
+        <!-- 1. SystemColors -->
+        <TabItem Header="1. SystemColors">
+            <StackPanel Margin="12">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,10"
+                           Text="SystemColors exposes the colors of the current Windows theme. Use the ...BrushKey properties with DynamicResource: if the user changes the Windows colors (e.g. turns on a high-contrast theme), the UI follows immediately." />
+                <!-- DynamicResource + a resource KEY from SystemColors -->
+                <Border Background="{DynamicResource {x:Static SystemColors.HighlightBrushKey}}" Padding="8" Margin="0,2">
+                    <TextBlock Text="HighlightBrushKey / HighlightTextBrushKey (selection colors)"
+                               Foreground="{DynamicResource {x:Static SystemColors.HighlightTextBrushKey}}" />
+                </Border>
+                <Border Background="{DynamicResource {x:Static SystemColors.ControlBrushKey}}" Padding="8" Margin="0,2">
+                    <TextBlock Text="ControlBrushKey / ControlTextBrushKey (3D face of controls)"
+                               Foreground="{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}" />
+                </Border>
+                <Border Background="{DynamicResource {x:Static SystemColors.WindowBrushKey}}" BorderBrush="Gray" BorderThickness="1" Padding="8" Margin="0,2">
+                    <TextBlock Text="WindowBrushKey / GrayTextBrushKey (window background, disabled text)"
+                               Foreground="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" />
+                </Border>
+                <Border Background="{DynamicResource {x:Static SystemColors.InfoBrushKey}}" BorderBrush="Gray" BorderThickness="1" Padding="8" Margin="0,2">
+                    <TextBlock Text="InfoBrushKey / InfoTextBrushKey (tooltips)"
+                               Foreground="{DynamicResource {x:Static SystemColors.InfoTextBrushKey}}" />
+                </Border>
+                <Border Background="{DynamicResource {x:Static SystemColors.ActiveCaptionBrushKey}}" Padding="8" Margin="0,2">
+                    <TextBlock Text="ActiveCaptionBrushKey / ActiveCaptionTextBrushKey"
+                               Foreground="{DynamicResource {x:Static SystemColors.ActiveCaptionTextBrushKey}}" />
+                </Border>
+
+                <TextBlock FontWeight="Bold" Margin="0,14,0,0" Text="Three ways to use a system color" />
+                <TextBlock FontFamily="Consolas" TextWrapping="Wrap">
+                    {DynamicResource {x:Static SystemColors.HighlightBrushKey}}  - follows changes (recommended)<LineBreak />
+                    {x:Static SystemColors.HighlightBrush}                         - the brush now, never updates<LineBreak />
+                    SystemColors.HighlightColor (in C#)                            - a Color value
+                </TextBlock>
+            </StackPanel>
+        </TabItem>
+
+        <!-- 2. SystemFonts -->
+        <TabItem Header="2. SystemFonts">
+            <StackPanel Margin="12">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,10" Text="SystemFonts gives the fonts Windows uses for menus, captions, message boxes, status bars..." />
+                <TextBlock Text="Message font (SystemFonts.MessageFontFamilyKey / MessageFontSizeKey)"
+                           FontFamily="{DynamicResource {x:Static SystemFonts.MessageFontFamilyKey}}"
+                           FontSize="{DynamicResource {x:Static SystemFonts.MessageFontSizeKey}}" />
+                <TextBlock Text="Caption font (SystemFonts.CaptionFontFamilyKey / CaptionFontSizeKey)" Margin="0,6,0,0"
+                           FontFamily="{DynamicResource {x:Static SystemFonts.CaptionFontFamilyKey}}"
+                           FontSize="{DynamicResource {x:Static SystemFonts.CaptionFontSizeKey}}"
+                           FontWeight="{DynamicResource {x:Static SystemFonts.CaptionFontWeightKey}}" />
+                <TextBlock Text="Menu font (SystemFonts.MenuFontFamilyKey / MenuFontSizeKey)" Margin="0,6,0,0"
+                           FontFamily="{DynamicResource {x:Static SystemFonts.MenuFontFamilyKey}}"
+                           FontSize="{DynamicResource {x:Static SystemFonts.MenuFontSizeKey}}" />
+                <TextBlock x:Name="txtFonts" FontFamily="Consolas" Margin="0,14,0,0" />
+            </StackPanel>
+        </TabItem>
+
+        <!-- 3. SystemParameters -->
+        <TabItem Header="3. SystemParameters">
+            <DockPanel Margin="12">
+                <TextBlock DockPanel.Dock="Top" TextWrapping="Wrap" Margin="0,0,0,8"
+                           Text="SystemParameters wraps many system settings: screen and work-area size, standard sizes of window parts, keyboard and mouse settings, visual effects. Values in device-independent pixels (1/96 inch)." />
+                <!-- Bound in XAML with x:Static -->
+                <TextBlock DockPanel.Dock="Top" Margin="0,0,0,8">
+                    <Run Text="From XAML: PrimaryScreenWidth = " />
+                    <Run Text="{Binding Source={x:Static SystemParameters.PrimaryScreenWidth}, Mode=OneWay}" FontWeight="Bold" />
+                    <Run Text=", PrimaryScreenHeight = " />
+                    <Run Text="{Binding Source={x:Static SystemParameters.PrimaryScreenHeight}, Mode=OneWay}" FontWeight="Bold" />
+                </TextBlock>
+                <ListView x:Name="lvParams">
+                    <ListView.View>
+                        <GridView>
+                            <GridViewColumn Header="Property" Width="300" DisplayMemberBinding="{Binding Name}" />
+                            <GridViewColumn Header="Value" Width="400" DisplayMemberBinding="{Binding Value}" />
+                        </GridView>
+                    </ListView.View>
+                </ListView>
+            </DockPanel>
+        </TabItem>
+    </TabControl>
+</Window>

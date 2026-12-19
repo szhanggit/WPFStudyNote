@@ -1,0 +1,20 @@
+<!--
+    A resource dictionary file: a XAML document whose root is ResourceDictionary.
+    It holds only resources (brushes, styles, templates...) so several windows can share them.
+    This is the tutorial's example file.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <SolidColorBrush x:Key="fontColor" Color="Blue" />
+    <SolidColorBrush x:Key="btnbgColor" Color="LightPink" />
+    <SolidColorBrush x:Key="btnBrColor" Color="Red" />
+
+    <!-- Dictionaries can hold styles too. -->
+    <Style x:Key="sharedButton" TargetType="Button">
+        <Setter Property="Foreground" Value="{StaticResource fontColor}" />
+        <Setter Property="Background" Value="{StaticResource btnbgColor}" />
+        <Setter Property="BorderBrush" Value="{StaticResource btnBrColor}" />
+        <Setter Property="BorderThickness" Value="2" />
+        <Setter Property="Padding" Value="10,4" />
+    </Style>
+</ResourceDictionary>

@@ -1,0 +1,82 @@
+<Window x:Class="Ex01_ResourceBasics.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:sys1="clr-namespace:System;assembly=mscorlib"
+        Title="Ex01 - Resource Basics" Height="620" Width="1000"
+        WindowStartupLocation="CenterScreen">
+    <Window.Resources>
+        <!-- Window-level resources (the tutorial's example). Any object can be a resource. -->
+        <SolidColorBrush x:Key="fontColor" Color="Blue" />
+        <SolidColorBrush x:Key="btnbgColor" Color="LightBlue" />
+        <sys1:String x:Key="btnContent">Add user</sys1:String>
+        <sys1:Double x:Key="bigFont">18</sys1:Double>
+        <Thickness x:Key="cardPadding">12,6</Thickness>
+
+        <!-- Used to compare StaticResource and DynamicResource. -->
+        <SolidColorBrush x:Key="bgColor" Color="LightPink" />
+    </Window.Resources>
+
+    <TabControl Margin="8">
+        <!-- 1. Where a resource is found -->
+        <TabItem Header="1. Lookup order">
+            <StackPanel Margin="12">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,10"
+                           Text="Every element has a Resources collection. WPF searches from the element UP the tree: control -> container -> window -> application -> system. The first match wins, so the same key can be reused at different levels." />
+
+                <!-- Uses three window resources: btnContent (a string), fontColor, btnbgColor. -->
+                <Button Content="{StaticResource btnContent}" Foreground="{StaticResource fontColor}"
+                        Background="{DynamicResource btnbgColor}" Width="260" HorizontalAlignment="Left" Height="34"
+                        FontFamily="{StaticResource ffamily}" />
+                <TextBlock Text="btnbgColor found in Window.Resources (LightBlue); ffamily found in App.Resources" Foreground="DimGray" Margin="0,2,0,10" />
+
+                <Button Content="Same key, own resource" Background="{DynamicResource btnbgColor}" Width="260" HorizontalAlignment="Left" Height="34">
+                    <Button.Resources>
+                        <!-- Control-level resource: overrides the window's btnbgColor for this button only. -->
+                        <SolidColorBrush x:Key="btnbgColor" Color="Plum" />
+                    </Button.Resources>
+                </Button>
+                <TextBlock Text="btnbgColor found in Button.Resources (Plum)" Foreground="DimGray" Margin="0,2,0,10" />
+
+                <Border Background="{StaticResource appOnlyBrush}" Padding="{StaticResource cardPadding}" Width="260" HorizontalAlignment="Left">
+                    <TextBlock Text="appOnlyBrush exists only in App.xaml" FontSize="{StaticResource bigFont}" TextWrapping="Wrap" />
+                </Border>
+                <TextBlock Text="Resources can be any object: brushes, strings, numbers, Thickness, styles, templates..." Foreground="DimGray" Margin="0,2,0,10" />
+
+                <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                    <Button Content="FindResource(&quot;btnbgColor&quot;)" Padding="8,2" Margin="0,0,6,0" Click="FindResource_Click" />
+                    <Button Content="TryFindResource(&quot;missing&quot;)" Padding="8,2" Click="TryFind_Click" />
+                </StackPanel>
+                <TextBlock x:Name="txtFind" FontFamily="Consolas" Margin="0,6,0,0" />
+            </StackPanel>
+        </TabItem>
+
+        <!-- 2. StaticResource vs DynamicResource -->
+        <TabItem Header="2. StaticResource vs DynamicResource">
+            <StackPanel Margin="12">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,10"
+                           Text="Both labels use the key bgColor. StaticResource looks it up once, when the XAML is loaded. DynamicResource keeps a reference to the key and looks again whenever the resource is replaced." />
+                <Label x:Name="lblStatic" Content="Background=&quot;{StaticResource bgColor}&quot;" Background="{StaticResource bgColor}"
+                       BorderBrush="Gray" BorderThickness="2" Width="340" HorizontalAlignment="Left" Padding="8" />
+                <Label x:Name="lblDynamic" Content="Background=&quot;{DynamicResource bgColor}&quot;" Background="{DynamicResource bgColor}"
+                       BorderBrush="Gray" BorderThickness="2" Width="340" HorizontalAlignment="Left" Padding="8" Margin="0,6,0,0" />
+
+                <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                    <Button Content="Replace the resource: Resources[&quot;bgColor&quot;] = new brush" Padding="8,2" Margin="0,0,6,0" Click="ReplaceResource_Click" />
+                    <Button Content="Modify the existing brush's Color" Padding="8,2" Click="ModifyBrush_Click" />
+                </StackPanel>
+                <TextBlock TextWrapping="Wrap" Foreground="DimGray" Margin="0,8,0,0">
+                    <Run FontWeight="Bold">Replace:</Run> only the DynamicResource label changes - the static one still holds the old brush object.<LineBreak />
+                    <Run FontWeight="Bold">Modify:</Run> changes the brush object currently stored under the key. Restart and press Modify first: both labels change, because both still use that same object. After a Replace, only the dynamic label uses the new object.
+                </TextBlock>
+
+                <TextBlock FontWeight="Bold" Margin="0,16,0,0" Text="When to use DynamicResource" />
+                <TextBlock TextWrapping="Wrap">
+                    • the resource depends on system settings (colors, fonts) that can change while the app runs;<LineBreak />
+                    • you plan to replace the resource in code (themes, skins);<LineBreak />
+                    • the resource is defined later than where it is used.<LineBreak />
+                    Otherwise prefer StaticResource: it is resolved once and is cheaper.
+                </TextBlock>
+            </StackPanel>
+        </TabItem>
+    </TabControl>
+</Window>

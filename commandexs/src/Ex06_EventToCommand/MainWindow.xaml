@@ -1,0 +1,90 @@
+<Window x:Class="Ex06_EventToCommand.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
+        xmlns:local="clr-namespace:Ex06_EventToCommand"
+        Title="Ex06 - Binding Events to Commands" Height="560" Width="900"
+        WindowStartupLocation="CenterScreen">
+
+    <Window.DataContext>
+        <local:MainViewModel />
+    </Window.DataContext>
+
+    <!-- Window.Loaded -> LoadedCmd. Window has no Command property, so we need a trigger. -->
+    <i:Interaction.Triggers>
+        <i:EventTrigger EventName="Loaded">
+            <i:InvokeCommandAction Command="{Binding LoadedCmd}" />
+        </i:EventTrigger>
+    </i:Interaction.Triggers>
+
+    <Grid Margin="10">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <DockPanel Margin="0,0,10,0">
+            <TextBlock DockPanel.Dock="Top" TextWrapping="Wrap" Margin="0,0,0,6"
+                       Text="TextBox and ListBox have no Command property. EventTrigger + InvokeCommandAction (from Microsoft.Xaml.Behaviors.Wpf) turns any event into a command call." />
+
+            <!-- TextChanged -> SearchCmd(Text) -->
+            <TextBox x:Name="txtSearch" DockPanel.Dock="Top" Margin="0,0,0,6">
+                <i:Interaction.Triggers>
+                    <i:EventTrigger EventName="TextChanged">
+                        <i:InvokeCommandAction Command="{Binding SearchCmd}"
+                                               CommandParameter="{Binding Text, ElementName=txtSearch}" />
+                    </i:EventTrigger>
+                </i:Interaction.Triggers>
+            </TextBox>
+
+            <TextBlock DockPanel.Dock="Bottom" Text="{Binding Status}" Foreground="Gray" Margin="0,4,0,0" />
+
+            <!-- Attached property approach (ClickCommand.cs) -->
+            <UniformGrid DockPanel.Dock="Bottom" Columns="3" Margin="0,6,0,0">
+                <Border Background="LightSkyBlue" Margin="2" Padding="8" Cursor="Hand"
+                        local:ClickCommand.Command="{Binding TileClickCmd}" local:ClickCommand.Parameter="Blue tile">
+                    <TextBlock Text="Click me" HorizontalAlignment="Center" />
+                </Border>
+                <Border Background="LightGreen" Margin="2" Padding="8" Cursor="Hand"
+                        local:ClickCommand.Command="{Binding TileClickCmd}" local:ClickCommand.Parameter="Green tile">
+                    <TextBlock Text="Click me" HorizontalAlignment="Center" />
+                </Border>
+                <Border Background="LightPink" Margin="2" Padding="8" Cursor="Hand"
+                        local:ClickCommand.Command="{Binding TileClickCmd}" local:ClickCommand.Parameter="Pink tile">
+                    <TextBlock Text="Click me" HorizontalAlignment="Center" />
+                </Border>
+            </UniformGrid>
+            <TextBlock DockPanel.Dock="Bottom" Margin="0,10,0,0" FontWeight="Bold"
+                       Text="Extra: the same idea with a hand-written attached property" />
+
+            <!-- MouseMove with PassEventArgsToCommand -->
+            <Border DockPanel.Dock="Bottom" Height="70" Background="#FFF5F0E1" BorderBrush="Tan" BorderThickness="1" Margin="0,6,0,0">
+                <i:Interaction.Triggers>
+                    <i:EventTrigger EventName="MouseMove">
+                        <i:InvokeCommandAction Command="{Binding MouseMoveCmd}" PassEventArgsToCommand="True" />
+                    </i:EventTrigger>
+                </i:Interaction.Triggers>
+                <TextBlock Text="{Binding MousePosition}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+
+            <!-- SelectionChanged and MouseDoubleClick -> two commands on one ListBox -->
+            <ListBox x:Name="lstCities" ItemsSource="{Binding Cities}">
+                <i:Interaction.Triggers>
+                    <i:EventTrigger EventName="SelectionChanged">
+                        <i:InvokeCommandAction Command="{Binding SelectionChangedCmd}"
+                                               CommandParameter="{Binding SelectedItem, ElementName=lstCities}" />
+                    </i:EventTrigger>
+                    <i:EventTrigger EventName="MouseDoubleClick">
+                        <i:InvokeCommandAction Command="{Binding OpenCityCmd}"
+                                               CommandParameter="{Binding SelectedItem, ElementName=lstCities}" />
+                    </i:EventTrigger>
+                </i:Interaction.Triggers>
+            </ListBox>
+        </DockPanel>
+
+        <DockPanel Grid.Column="1">
+            <TextBlock DockPanel.Dock="Top" Text="Log: type in the box, double-click a city, click a tile" Margin="0,0,0,4" />
+            <ListBox ItemsSource="{Binding Log}" FontFamily="Consolas" FontSize="12" />
+        </DockPanel>
+    </Grid>
+</Window>

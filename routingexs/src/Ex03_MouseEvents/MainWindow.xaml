@@ -1,0 +1,61 @@
+<Window x:Class="Ex03_MouseEvents.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Ex03 - Mouse Events" Height="620" Width="1120"
+        WindowStartupLocation="CenterScreen">
+    <Grid Margin="10">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="300" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="380" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Column 1: an event probe -->
+        <DockPanel>
+            <TextBlock DockPanel.Dock="Top" FontWeight="Bold" Text="1. Event probe" Margin="0,0,0,4" />
+            <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                <CheckBox x:Name="chkMove" Content="Log MouseMove / PreviewMouseMove (noisy)" />
+                <CheckBox x:Name="chkPreview" Content="Log Preview (tunnel) events" IsChecked="True" Margin="0,4,0,0" />
+                <TextBlock x:Name="txtPos" Margin="0,8,0,0" Foreground="Gray" Text="Position: -" />
+            </StackPanel>
+            <!--
+                MouseDoubleClick is defined on Control, not on UIElement, so the probe area is a
+                ContentControl. All other events are attached to the Border in code (see the
+                RoutedEvent list in MainWindow.xaml.cs).
+            -->
+            <ContentControl x:Name="probeHost">
+                <Border x:Name="probe" Background="#FFE8F0FF" BorderBrush="SteelBlue" BorderThickness="2">
+                    <TextBlock TextWrapping="Wrap" TextAlignment="Center" VerticalAlignment="Center" Margin="10"
+                               IsHitTestVisible="False"
+                               Text="Enter, leave, left/right click, double-click and scroll the wheel here." />
+                </Border>
+            </ContentControl>
+        </DockPanel>
+
+        <!-- Column 2: a practical use - drag, wheel-resize, right-click, double-click -->
+        <DockPanel Grid.Column="1" Margin="10,0">
+            <TextBlock DockPanel.Dock="Top" FontWeight="Bold" Margin="0,0,0,4"
+                       Text="2. Drag (left button + capture), wheel = resize, right-click = color, double-click = reset" />
+            <Border BorderBrush="Gray" BorderThickness="1" ClipToBounds="True">
+                <Canvas x:Name="canvas" Background="White">
+                    <Rectangle Canvas.Left="30" Canvas.Top="30" Width="90" Height="60" Fill="Tomato"
+                               MouseLeftButtonDown="Shape_MouseLeftButtonDown" MouseMove="Shape_MouseMove"
+                               MouseLeftButtonUp="Shape_MouseLeftButtonUp" MouseWheel="Shape_MouseWheel"
+                               MouseRightButtonUp="Shape_MouseRightButtonUp" Cursor="SizeAll" />
+                    <Ellipse Canvas.Left="160" Canvas.Top="120" Width="80" Height="80" Fill="MediumSeaGreen"
+                             MouseLeftButtonDown="Shape_MouseLeftButtonDown" MouseMove="Shape_MouseMove"
+                             MouseLeftButtonUp="Shape_MouseLeftButtonUp" MouseWheel="Shape_MouseWheel"
+                             MouseRightButtonUp="Shape_MouseRightButtonUp" Cursor="SizeAll" />
+                </Canvas>
+            </Border>
+        </DockPanel>
+
+        <DockPanel Grid.Column="2">
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,4">
+                <Button DockPanel.Dock="Right" Content="Clear" Padding="8,0" Click="ClearLog_Click" />
+                <TextBlock Text="Log (probe only)" VerticalAlignment="Center" />
+            </DockPanel>
+            <ListBox x:Name="lstLog" FontFamily="Consolas" FontSize="12" />
+        </DockPanel>
+    </Grid>
+</Window>
